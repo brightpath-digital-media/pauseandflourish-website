@@ -2767,6 +2767,25 @@ export function getCategoryBySlug(slug: string): Category | undefined {
 // ─── Comparisons ─────────────────────────────────────────────────────────────
 
 export const comparisons: Comparison[] = [
+  // ── New Comparison: 2026-11-30 ──────────────────────────────────────────
+  {
+    id: "womaness-daily-v-soothe-vs-meno-vaginal-moisture",
+    slug: "womaness-daily-v-soothe-vs-meno-vaginal-moisture",
+    title: "Womaness Daily V Soothe vs. MENO Vaginal Moisture Capsules",
+    subtitle: "An external hyaluronic acid moisturizer gel versus a daily oral botanical capsule for an intimate-wellness routine",
+    category: "Vaginal & Intimate Health",
+    categorySlug: "vaginal-intimate-health",
+    productIds: ["womaness-daily-v-soothe", "meno-vaginal-moisture"],
+    product1Id: "womaness-daily-v-soothe",
+    product2Id: "meno-vaginal-moisture",
+    winner: "womaness-daily-v-soothe",
+    winnerId: "womaness-daily-v-soothe",
+    winnerReason: "Womaness Daily V Soothe is the simpler fit for shoppers who want a topical product with a short ingredient list: its record lists sodium hyaluronate, aloe leaf juice, and lactic acid, and describes it as estrogen-free, hormone-free, and silicone-free. MENO Vaginal Moisture is the better fit for shoppers who specifically want a daily oral capsule and are comfortable reviewing a botanical blend. The capsule is a dietary supplement, and neither product replaces advice from a clinician about ongoing dryness or discomfort.",
+    summary: "These two products take very different approaches to the same concern. Womaness Daily V Soothe is cataloged as a hyaluronic acid gel designed for daily external use, with a pump dispenser. MENO Vaginal Moisture Capsules from O Positiv is cataloged as a hormone-free, 30-day supply capsule supplement that lists fenugreek, ginkgo, pueraria mirifica, maca, saffron, and beet extracts. The practical comparison is a topical product applied externally versus an oral supplement taken as a capsule, which also changes how much there is to check against your own medications, allergies, and health history.",
+    verdict: "Choose Womaness Daily V Soothe if you want a topical gel for daily external use with three listed ingredients. Choose MENO Vaginal Moisture if you prefer a capsule format and have reviewed its full ingredient list; its record notes that the botanical blend does not disclose the amount of each ingredient, and that an oral supplement is not a substitute for a local product when that is what you prefer. Check each listing for current ingredients, directions, and cautions before ordering, and talk with a pharmacist or qualified clinician first if you take medications, have allergies or a medical condition, are pregnant or nursing, or have vaginal dryness or discomfort that persists.",
+    publishDate: "2026-11-30",
+    authorId: "carol-beaumont",
+  },
   // ── New Comparison: 2026-11-23 ───────────────────────────────────────────
   {
     id: "sports-research-collagen-peptides-vs-meno-collagen-protein",
