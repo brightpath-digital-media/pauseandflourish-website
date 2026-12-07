@@ -2767,6 +2767,25 @@ export function getCategoryBySlug(slug: string): Category | undefined {
 // ─── Comparisons ─────────────────────────────────────────────────────────────
 
 export const comparisons: Comparison[] = [
+  // ── New Comparison: 2026-12-07 ──────────────────────────────────────────
+  {
+    id: "move-free-ultra-triple-action-vs-nature-made-calcium-magnesium-zinc",
+    slug: "move-free-ultra-triple-action-vs-nature-made-calcium-magnesium-zinc",
+    title: "Move Free Ultra Triple Action vs. Nature Made Calcium Magnesium Zinc with Vitamin D3",
+    subtitle: "A once-daily joint support pill with type II collagen, boron, and hyaluronic acid versus a calcium, magnesium, zinc, and vitamin D3 tablet",
+    category: "Bone & Joint Health",
+    categorySlug: "bone-joint-health",
+    productIds: ["move-free-ultra-triple-action", "nature-made-calcium-magnesium-zinc"],
+    product1Id: "move-free-ultra-triple-action",
+    product2Id: "nature-made-calcium-magnesium-zinc",
+    winner: "nature-made-calcium-magnesium-zinc",
+    winnerId: "nature-made-calcium-magnesium-zinc",
+    winnerReason: "Nature Made is the conditional pick for shoppers who want a conventional mineral-and-vitamin tablet: its record lists calcium, magnesium, zinc, and vitamin D3 and notes that it is USP Verified. Move Free Ultra Triple Action is the better fit for shoppers who specifically want a single small daily joint-support pill built around type II collagen, boron, and hyaluronic acid and who are comfortable with a poultry-derived collagen source. Both are dietary supplements, and neither replaces advice from a clinician.",
+    summary: "These two supplements sit in the same bone-and-joint aisle but are built around different ingredients. Move Free Ultra Triple Action is cataloged as a once-daily joint support pill that lists a proprietary cartilage blend providing undenatured type II collagen, boron as boron glycinate, and hyaluronic acid. Nature Made Calcium Magnesium Zinc with Vitamin D3 is cataloged as a four-in-one tablet that lists calcium 333mg as calcium carbonate, magnesium 133mg as magnesium oxide, zinc 5mg as zinc oxide, and vitamin D3 5mcg (200 IU). The practical comparison is a collagen-and-hyaluronic-acid joint pill versus a calcium-and-minerals tablet, which also changes how much there is to check against your own diet, allergies, and medications.",
+    verdict: "Choose Nature Made if you want a calcium, magnesium, zinc, and vitamin D3 tablet; its record notes that it does not include vitamin K2, that the calcium carbonate form is best taken with food, and that the tablets are moderately sized and may be hard for some people to swallow. Choose Move Free Ultra Triple Action if you want a single small daily joint-support pill; its record notes that the type II collagen comes from a poultry source, so it is not suitable for vegetarians, and that it may take several weeks of consistent daily use before you can judge how it suits you. Check each listing for current ingredients, serving size, and directions before ordering, and talk with a pharmacist or qualified clinician first if you take medications, have allergies or a medical condition, are pregnant or nursing, or have bone or joint symptoms that persist.",
+    publishDate: "2026-12-07",
+    authorId: "carol-beaumont",
+  },
   // ── New Comparison: 2026-11-30 ──────────────────────────────────────────
   {
     id: "womaness-daily-v-soothe-vs-meno-vaginal-moisture",
