@@ -2767,6 +2767,25 @@ export function getCategoryBySlug(slug: string): Category | undefined {
 // ─── Comparisons ─────────────────────────────────────────────────────────────
 
 export const comparisons: Comparison[] = [
+  // ── New Comparison: 2026-12-14 ──────────────────────────────────────────
+  {
+    id: "nobi-nutrition-magnesium-glycinate-vs-estroven-sleep-cool",
+    slug: "nobi-nutrition-magnesium-glycinate-vs-estroven-sleep-cool",
+    title: "Nobi Nutrition Magnesium Glycinate 500mg vs. Estroven Sleep Cool",
+    subtitle: "A single-ingredient magnesium glycinate capsule versus a once-nightly formula with black cohosh, melatonin, and valerian root",
+    category: "Sleep & Mood Support",
+    categorySlug: "sleep-mood-support",
+    productIds: ["magnesium-glycinate-sleep", "estroven-sleep-cool"],
+    product1Id: "magnesium-glycinate-sleep",
+    product2Id: "estroven-sleep-cool",
+    winner: "magnesium-glycinate-sleep",
+    winnerId: "magnesium-glycinate-sleep",
+    winnerReason: "Nobi Nutrition is the conditional pick for shoppers who want a short, single-ingredient label: its record lists magnesium glycinate as the only ingredient and describes small vegan capsules. Estroven Sleep Cool is the better fit for shoppers who specifically want a once-nightly formula that combines black cohosh, melatonin, and valerian root and who have no reason to avoid soy isoflavones. Both are dietary supplements, and neither replaces advice from a clinician.",
+    summary: "These two supplements both sit in the sleep-and-mood aisle but are built very differently. Nobi Nutrition Magnesium Glycinate is cataloged as a chelated magnesium glycinate capsule listing 500mg per serving, positioned for sleep, relaxation, muscle, bone, and heart-health support. Estroven Sleep Cool is cataloged as a once-nightly menopause supplement that lists black cohosh root extract 160mg, soy isoflavones 25mg, melatonin 3mg, valerian root extract 200mg, and vitamin B6 10mg. The practical comparison is a one-ingredient mineral capsule versus a multi-ingredient nightly formula, which changes how much there is to check against your own medications, allergies, and health history.",
+    verdict: "Choose Nobi Nutrition if you want a single-ingredient magnesium capsule; its record notes that the 500mg figure refers to the magnesium glycinate complex rather than elemental magnesium, and that it is used consistently over time rather than for a one-night effect. Choose Estroven Sleep Cool if you want one nightly capsule that combines black cohosh with melatonin and valerian root; its record notes that it contains soy isoflavones, which may not suit shoppers with hormone-sensitive histories, and that it is a nightly formula rather than a daytime supplement. Check each listing for current ingredients, serving size, and directions before ordering, and talk with a pharmacist or qualified clinician first if you take medications (including sleep aids or sedating medicines), have allergies or a medical condition, are pregnant or nursing, or have sleep problems that persist.",
+    publishDate: "2026-12-14",
+    authorId: "carol-beaumont",
+  },
   // ── New Comparison: 2026-12-07 ──────────────────────────────────────────
   {
     id: "move-free-ultra-triple-action-vs-nature-made-calcium-magnesium-zinc",
