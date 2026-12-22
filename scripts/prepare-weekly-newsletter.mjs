@@ -67,6 +67,20 @@ function plainText(value) {
   return String(value).replace(/\s+/g, " ").trim();
 }
 
+// Truncates preview text to at most maxLength characters total, cutting only at
+// a whitespace boundary so words and numbers (e.g. "S1.25") are never split.
+// An ellipsis is appended only when the text was actually shortened.
+export function truncatePreviewText(text, maxLength = 160) {
+  const normalized = plainText(text ?? "");
+  if (normalized.length <= maxLength) return normalized;
+  const ellipsis = "…";
+  const budget = maxLength - ellipsis.length;
+  if (budget <= 0) return "";
+  const breakAt = normalized.lastIndexOf(" ", budget);
+  if (breakAt <= 0) return "";
+  return `${normalized.slice(0, breakAt)}${ellipsis}`;
+}
+
 function newsletterDate() {
   const candidate = process.env.NEWSLETTER_NOW ?? new Date().toISOString().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) fail("DATE", "NEWSLETTER_NOW must use YYYY-MM-DD.");
@@ -335,7 +349,7 @@ async function main() {
 
   const metadata = {
     suggestedSubject: article.kind === "comparison" ? `Head to head: ${article.title}` : `New this week: ${article.title}`,
-    previewText: article.excerpt.slice(0, 160),
+    previewText: truncatePreviewText(article.excerpt, 160),
     fromName: config.fromName,
     fromAddress: config.fromAddress,
     listName: config.listName,
@@ -365,7 +379,9 @@ async function main() {
   await writeResult({ status: "prepared", article, htmlPath: path.relative(root, htmlPath), metaPath: path.relative(root, metaPath), ...metadata });
 }
 
-main().catch((error) => {
-  console.error(`NEWSLETTER_PREP_FAILED: ${error.message}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`NEWSLETTER_PREP_FAILED: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
