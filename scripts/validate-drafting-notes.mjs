@@ -51,10 +51,6 @@ const ORDINARY_COPY = [
   /^\[\s*replace\s+(?:the\s+|your\s+)?(?:[a-z][a-z-]*\s+){0,2}every\s+(?:\d+(?:\s*(?:-|–|to)\s*\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:hours?|days?|weeks?|months?|years?)\s*[.!]?\s*\]$/i,
 ];
 
-const SCRIPT_TAG = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
-const STYLE_TAG = /<style\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/style\s*>/gi;
-const TAG_PATTERN = /<[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*')*>/g;
-
 function walk(dir) {
   const files = [];
   for (const entry of readdirSync(dir)) {
@@ -100,16 +96,172 @@ export function decodeEntities(text) {
     .replace(/&amp;/gi, "&");
 }
 
+function findTagEnd(html, start) {
+  let quote = null;
+  for (let i = start + 1; i < html.length; i += 1) {
+    const ch = html[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === ">") {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// Skip a JS/CSS/JSON string literal; return the index after its closing quote.
+// Unescaped newlines end the scan so a malformed unclosed quote cannot swallow
+// the rest of the document.
+function skipString(text, start, quote) {
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (ch === quote) return i + 1;
+    if (ch === "\n" || ch === "\r") return i;
+    i += 1;
+  }
+  return i;
+}
+
+function skipTemplate(text, start) {
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (ch === "`") return i + 1;
+    i += 1;
+  }
+  return i;
+}
+
+// Find the closing tag for a raw-text element, ignoring `</script>` or
+// `</style>` that appears inside a string literal or a script/CSS comment.
+// If no such closing tag exists, fall back to the first closing tag so odd
+// markup does not swallow the rest of the document.
+function findRawTextClose(html, start, kind) {
+  const closeSource = kind === "style" ? "</style\\s*>" : "</script\\s*>";
+  const stickyClose = new RegExp(closeSource, "iy");
+  let i = start;
+  while (i < html.length) {
+    stickyClose.lastIndex = i;
+    const close = stickyClose.exec(html);
+    if (close) return { start: i, end: i + close[0].length };
+    const ch = html[i];
+    const next = html[i + 1];
+    if (ch === '"' || (ch === "'" && kind !== "json")) {
+      i = skipString(html, i + 1, ch);
+      continue;
+    }
+    if (ch === "`" && kind === "script") {
+      i = skipTemplate(html, i + 1);
+      continue;
+    }
+    if (ch === "/" && next === "/" && kind === "script") {
+      i += 2;
+      while (i < html.length && html[i] !== "\n" && html[i] !== "\r") i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      const end = html.indexOf("*/", i + 2);
+      i = end === -1 ? html.length : end + 2;
+      continue;
+    }
+    i += 1;
+  }
+  const firstClose = new RegExp(closeSource, "i").exec(html.slice(start));
+  if (!firstClose) return null;
+  const firstIndex = start + firstClose.index;
+  return { start: firstIndex, end: firstIndex + firstClose[0].length };
+}
+
+// Walk HTML in document order so comments, tags, and raw-text elements are
+// handled in the order the browser sees them. HTML comments are only removed
+// outside script/style blocks; script and style contents are skipped except
+// for JSON-LD bodies, which are returned separately for scanning.
+function scanHtml(html) {
+  const textParts = [];
+  const tags = [];
+  const jsonLdBodies = [];
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf("<", i);
+    if (lt === -1) {
+      textParts.push(html.slice(i));
+      break;
+    }
+    if (lt > i) textParts.push(html.slice(i, lt));
+
+    if (html.startsWith("<!--", lt)) {
+      if (html[lt + 4] === ">") {
+        i = lt + 5;
+      } else if (html.startsWith("<!--->", lt)) {
+        i = lt + 6;
+      } else {
+        const end = html.indexOf("-->", lt + 4);
+        const bangEnd = html.indexOf("--!>", lt + 4);
+        if (end === -1 && bangEnd === -1) {
+          i = html.length;
+        } else if (bangEnd !== -1 && (end === -1 || bangEnd < end)) {
+          i = bangEnd + 4;
+        } else {
+          i = end + 3;
+        }
+      }
+      continue;
+    }
+
+    const next = html[lt + 1] || "";
+    if (!(next === "/" || next === "!" || next === "?" || /[a-zA-Z]/.test(next))) {
+      textParts.push("<");
+      i = lt + 1;
+      continue;
+    }
+
+    const end = findTagEnd(html, lt);
+    if (end === -1) {
+      textParts.push(html.slice(lt));
+      break;
+    }
+    const tag = html.slice(lt, end + 1);
+    const name = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
+
+    if (name === "script" || name === "style") {
+      const kind = name === "style" ? "style" : isJsonLd(tag) ? "json" : "script";
+      const bodyStart = end + 1;
+      const close = findRawTextClose(html, bodyStart, kind);
+      if (close) {
+        if (kind === "json") {
+          const body = html.slice(bodyStart, close.start);
+          for (const value of jsonLdStrings(body)) {
+            jsonLdBodies.push(decodeEntities(value));
+          }
+        }
+        i = close.end;
+      } else {
+        // No closing tag at all: match the old tag-stripping behavior and
+        // treat the opening tag as markup while still scanning the body.
+        i = bodyStart;
+      }
+      continue;
+    }
+
+    if (name) tags.push(tag);
+    i = end + 1;
+  }
+  return { text: textParts.join(" "), tags, jsonLdBodies };
+}
+
 export function visibleText(html) {
-  return decodeEntities(
-    html
-      .replace(SCRIPT_TAG, " ")
-      .replace(STYLE_TAG, " ")
-      .replace(/<!--[\s\S]*?-->/g, " ")
-      .replace(/<[^>]*>/g, " "),
-  )
-    .replace(/\s+/g, " ")
-    .trim();
+  return decodeEntities(scanHtml(html).text).replace(/\s+/g, " ").trim();
 }
 
 function getAttr(tag, attr) {
@@ -179,23 +331,11 @@ function findNotesInText(text) {
 }
 
 export function findDraftingNotes(html) {
-  const sources = [];
-  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, " ");
+  const { text, tags, jsonLdBodies } = scanHtml(html);
+  const sources = [...jsonLdBodies];
+  sources.push(decodeEntities(text).replace(/\s+/g, " ").trim());
 
-  const withoutScripts = withoutComments.replace(SCRIPT_TAG, (_, attrs, body) => {
-    if (isJsonLd(attrs)) {
-      for (const value of jsonLdStrings(body)) sources.push(decodeEntities(value));
-    }
-    return " ";
-  });
-  const markup = withoutScripts.replace(STYLE_TAG, " ");
-
-  sources.push(
-    decodeEntities(markup.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim(),
-  );
-
-  for (const match of markup.matchAll(TAG_PATTERN)) {
-    const tag = match[0];
+  for (const tag of tags) {
     const name = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
     if (name === "meta") {
       const content = getAttr(tag, "content");

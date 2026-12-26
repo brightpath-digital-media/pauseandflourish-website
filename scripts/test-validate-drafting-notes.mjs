@@ -209,6 +209,182 @@ try {
   assert(jsonLdResult.stderr.includes("[NEEDS SOURCE]"), "JSON-LD: reports a top-level string");
   assert(jsonLdResult.stderr.includes("[Company Name]"), "JSON-LD: reports a nested string");
 
+  // Comment-like sequences inside <script>/<style> blocks must neither hide
+  // visible drafting notes nor expose hidden block contents as visible text.
+  console.log("Script/style comment-like sequences:");
+  const scriptStyleContentCases = [
+    {
+      label: "<!-- sequence",
+      block: `<script>const opener = "<!--";</script><style>/* <!-- */</style>`,
+    },
+    {
+      label: "--> sequence",
+      block: `<script>const closer = "-->";</script><style>.x::after { content: "-->"; }</style>`,
+    },
+    {
+      label: "// sequence",
+      block: `<script>// [TODO not visible] //</script><style>/* // */</style>`,
+    },
+    {
+      label: "/* */ sequence",
+      block: `<script>/* [TODO not visible] */</script><style>/* [TODO not visible] */</style>`,
+    },
+    {
+      label: "strings containing </div>",
+      block: `<script>const markup = "</div>";</script><style>.x::after { content: "</div>"; }</style>`,
+    },
+    {
+      label: "strings containing </script> and </style>",
+      block: `<script>const end = "</script>"; const note = "[TODO not visible]";</script><style>.x::after { content: "</style>"; } .y { content: "[TODO not visible]"; }</style>`,
+    },
+    {
+      label: "closing tags inside comments",
+      block: `<script>// </script>\nconst a = "[TODO not visible]";</script><script>/* </script> [TODO not visible] */</script><style>/* </style> [TODO not visible] */</style>`,
+    },
+    {
+      label: "HTML comment wrapper inside blocks",
+      block: `<script><!--\nconst a = 1;\n--></script><style><!--\n.x {}\n--></style>`,
+    },
+  ];
+  for (const { label, block } of scriptStyleContentCases) {
+    const dir = fixture(`script-style-${label.replace(/[^a-z0-9]+/gi, "-")}`, {
+      "index.html": htmlPage(
+        `<p>[TODO: visible before]</p>${block}<p>[TODO: visible middle]</p>${block}<p>[TODO: visible after]</p>`,
+      ),
+    });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    assert(/Drafting notes found: 3/.test(result.stdout), `${label}: reports exactly the three visible notes`);
+    for (const note of [
+      "[TODO: visible before]",
+      "[TODO: visible middle]",
+      "[TODO: visible after]",
+    ]) {
+      assert(result.stderr.includes(note), `${label}: reports ${note}`);
+    }
+  }
+
+  // A script/style "<!--" must not pair with a later "-->" (in another block
+  // or an HTML comment) to delete visible notes in between.
+  const commentLeakCases = [
+    {
+      label: "script <!-- closed by an HTML comment",
+      html: htmlPage(
+        `<p>[TODO: leak before]</p><script>const open = "<!--";</script><p>[TODO: leak middle]</p><!-- closes the earlier opener --><p>[TODO: leak after]</p>`,
+      ),
+    },
+    {
+      label: "style <!-- closed by a script -->",
+      html: htmlPage(
+        `<p>[TODO: leak before]</p><style>/* <!-- */</style><p>[TODO: leak middle]</p><script>const close = "-->";</script><p>[TODO: leak after]</p>`,
+      ),
+    },
+    {
+      label: "script // <!-- closed by a style -->",
+      html: htmlPage(
+        `<p>[TODO: leak before]</p><script>// <!--</script><p>[TODO: leak middle]</p><style>/* --> */</style><p>[TODO: leak after]</p>`,
+      ),
+    },
+  ];
+  for (const { label, html } of commentLeakCases) {
+    const dir = fixture(`comment-leak-${label.replace(/[^a-z0-9]+/gi, "-")}`, { "index.html": html });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    assert(/Drafting notes found: 3/.test(result.stdout), `${label}: reports exactly three notes`);
+    for (const note of ["[TODO: leak before]", "[TODO: leak middle]", "[TODO: leak after]"]) {
+      assert(result.stderr.includes(note), `${label}: reports ${note}`);
+    }
+  }
+
+  // Markers inside script/style blocks (including after a comment-like or
+  // closing-tag-like sequence) must not be reported as visible copy.
+  const hiddenMarkerDir = fixture("script-style-hidden-markers", {
+    "index.html": htmlPage(
+      [
+        `<script>const a = "</script>"; const b = "[TODO: not visible after close-tag string]";</script>`,
+        `<script>// </script>\nconst c = "[TODO: not visible after line comment]";</script>`,
+        `<script>/* </script> [TODO: not visible inside block comment] */</script>`,
+        `<script>const template = \`</script> [TODO: not visible inside template]\`;</script>`,
+        `<style>.x::after { content: "</style>"; } .y { content: "[TODO: not visible after style close-tag string]"; }</style>`,
+        `<style>/* </style> [TODO: not visible inside css comment] */</style>`,
+        `<script>/* <!-- --> [Confirm not visible] */</script>`,
+        `<style>.z::before { content: "<!-- [Verify not visible] -->"; }</style>`,
+        `<p>Visible ordinary copy.</p>`,
+      ].join("\n"),
+    ),
+  });
+  const hiddenMarker = runValidator(hiddenMarkerDir);
+  assert(
+    hiddenMarker.status === 0,
+    `exits 0 when markers appear only inside script/style blocks (got ${hiddenMarker.status})`,
+  );
+  assert(/Drafting notes found: 0/.test(hiddenMarker.stdout), "reports zero drafting notes for hidden markers");
+  if (hiddenMarker.status !== 0) console.error(hiddenMarker.stderr);
+
+  // JSON-LD strings must still be scanned when comments or comment-like
+  // sequences appear in or around the JSON-LD script.
+  console.log("JSON-LD with comment-like sequences:");
+  const jsonLdCommentCases = [
+    {
+      label: "comment delimiters around a note in one string",
+      html: htmlPage(
+        "<p>Ordinary body copy.</p>",
+        `<script type="application/ld+json">${JSON.stringify({
+          description: "<!-- [NEEDS SOURCE] -->",
+        })}</script>`,
+      ),
+      expected: ["[NEEDS SOURCE]"],
+    },
+    {
+      label: "comment delimiters in separate JSON-LD strings",
+      html: htmlPage(
+        "<p>Ordinary body copy.</p>",
+        `<script type="application/ld+json">${JSON.stringify({
+          a: "<!--",
+          b: "[TODO: jsonld between]",
+          c: "-->",
+        })}</script><!-- closes the earlier opener -->`,
+      ),
+      expected: ["[TODO: jsonld between]"],
+    },
+    {
+      label: "JSON-LD wrapped in an HTML comment",
+      html: htmlPage(
+        "<p>Ordinary body copy.</p>",
+        `<script type="application/ld+json"><!-- {"description":"[NEEDS SOURCE]"} --></script>`,
+      ),
+      expected: ["[NEEDS SOURCE]"],
+    },
+    {
+      label: "JSON-LD strings containing // and /* */",
+      html: htmlPage(
+        "<p>Ordinary body copy.</p>",
+        `<script type="application/ld+json">${JSON.stringify({
+          description: "// [FIXME] /* [TODO: jsonld comment-like] */",
+        })}</script>`,
+      ),
+      expected: ["[FIXME]", "[TODO: jsonld comment-like]"],
+    },
+    {
+      label: "JSON-LD string containing </script>",
+      html: htmlPage(
+        "<p>Ordinary body copy.</p>",
+        `<script type="application/ld+json">${JSON.stringify({
+          description: "[FIXME] </script> [NEEDS SOURCE]",
+        })}</script>`,
+      ),
+      expected: ["[FIXME]", "[NEEDS SOURCE]"],
+    },
+  ];
+  for (const { label, html, expected } of jsonLdCommentCases) {
+    const dir = fixture(`jsonld-comments-${label.replace(/[^a-z0-9]+/gi, "-")}`, { "index.html": html });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    for (const note of expected) {
+      assert(result.stderr.includes(note), `${label}: reports ${note}`);
+    }
+  }
+
   // Ordinary bracketed copy must not be flagged.
   console.log("Ordinary copy:");
   const ordinaryDir = fixture("ordinary-copy", {
