@@ -15,7 +15,7 @@
  *
  * Non-enforced: not wired into the build or netlify.toml.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from "fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "fs";
 import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 
@@ -111,76 +111,19 @@ function findTagEnd(html, start) {
   return -1;
 }
 
-// Skip a JS/CSS/JSON string literal; return the index after its closing quote.
-// Unescaped newlines end the scan so a malformed unclosed quote cannot swallow
-// the rest of the document.
-function skipString(text, start, quote) {
-  let i = start;
-  while (i < text.length) {
-    const ch = text[i];
-    if (ch === "\\") {
-      i += 2;
-      continue;
-    }
-    if (ch === quote) return i + 1;
-    if (ch === "\n" || ch === "\r") return i;
-    i += 1;
-  }
-  return i;
-}
-
-function skipTemplate(text, start) {
-  let i = start;
-  while (i < text.length) {
-    const ch = text[i];
-    if (ch === "\\") {
-      i += 2;
-      continue;
-    }
-    if (ch === "`") return i + 1;
-    i += 1;
-  }
-  return i;
-}
-
-// Find the closing tag for a raw-text element, ignoring `</script>` or
-// `</style>` that appears inside a string literal or a script/CSS comment.
-// If no such closing tag exists, fall back to the first closing tag so odd
-// markup does not swallow the rest of the document.
-function findRawTextClose(html, start, kind) {
-  const closeSource = kind === "style" ? "</style\\s*>" : "</script\\s*>";
-  const stickyClose = new RegExp(closeSource, "iy");
-  let i = start;
-  while (i < html.length) {
-    stickyClose.lastIndex = i;
-    const close = stickyClose.exec(html);
-    if (close) return { start: i, end: i + close[0].length };
-    const ch = html[i];
-    const next = html[i + 1];
-    if (ch === '"' || (ch === "'" && kind !== "json")) {
-      i = skipString(html, i + 1, ch);
-      continue;
-    }
-    if (ch === "`" && kind === "script") {
-      i = skipTemplate(html, i + 1);
-      continue;
-    }
-    if (ch === "/" && next === "/" && kind === "script") {
-      i += 2;
-      while (i < html.length && html[i] !== "\n" && html[i] !== "\r") i += 1;
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      const end = html.indexOf("*/", i + 2);
-      i = end === -1 ? html.length : end + 2;
-      continue;
-    }
-    i += 1;
-  }
-  const firstClose = new RegExp(closeSource, "i").exec(html.slice(start));
-  if (!firstClose) return null;
-  const firstIndex = start + firstClose.index;
-  return { start: firstIndex, end: firstIndex + firstClose[0].length };
+// Find the closing tag for a raw-text/RCDATA element the way a browser does:
+// the element ends at the first `</script`, `</style`, `</textarea` or
+// `</title` followed by whitespace, `/` or `>`, regardless of whether that
+// sequence appears inside JS/CSS strings, template literals or comments. The
+// closing tag then runs through its terminating `>`.
+function findRawTextClose(html, start, tagName) {
+  const closeOpen = new RegExp(`</${tagName}(?=[\\t\\n\\f\\r />])`, "gi");
+  closeOpen.lastIndex = start;
+  const match = closeOpen.exec(html);
+  if (!match) return null;
+  const tagEnd = findTagEnd(html, match.index);
+  if (tagEnd === -1) return null;
+  return { start: match.index, end: tagEnd + 1 };
 }
 
 // Walk HTML in document order so comments, tags, and raw-text elements are
@@ -235,11 +178,10 @@ function scanHtml(html) {
     const name = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
 
     if (name === "script" || name === "style") {
-      const kind = name === "style" ? "style" : isJsonLd(tag) ? "json" : "script";
       const bodyStart = end + 1;
-      const close = findRawTextClose(html, bodyStart, kind);
+      const close = findRawTextClose(html, bodyStart, name);
       if (close) {
-        if (kind === "json") {
+        if (name === "script" && isJsonLd(tag)) {
           const body = html.slice(bodyStart, close.start);
           for (const value of jsonLdStrings(body)) {
             jsonLdBodies.push(decodeEntities(value));
@@ -249,6 +191,21 @@ function scanHtml(html) {
       } else {
         // No closing tag at all: match the old tag-stripping behavior and
         // treat the opening tag as markup while still scanning the body.
+        i = bodyStart;
+      }
+      continue;
+    }
+
+    if (name === "textarea" || name === "title") {
+      // RCDATA elements: `<!--` inside them is text, not an HTML comment, and
+      // the element ends at its matching end tag (with the same trailing
+      // whitespace, `/` or `>` rule as raw-text elements).
+      const bodyStart = end + 1;
+      const close = findRawTextClose(html, bodyStart, name);
+      if (close) {
+        textParts.push(html.slice(bodyStart, close.start));
+        i = close.end;
+      } else {
         i = bodyStart;
       }
       continue;
@@ -353,7 +310,17 @@ export function findDraftingNotes(html) {
   return sources.flatMap(findNotesInText);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  const selfPath = fileURLToPath(import.meta.url);
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(selfPath);
+  } catch {
+    return resolve(process.argv[1]) === selfPath;
+  }
+}
+
+if (isMainModule()) {
   if (!existsSync(BUILD_ROOT)) {
     console.error(`Drafting Note Gate: scanned folder not found: ${BUILD_ROOT}`);
     process.exit(1);

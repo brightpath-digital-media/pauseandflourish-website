@@ -3,7 +3,7 @@
  * Tests for scripts/validate-drafting-notes.mjs (node only, no dependencies).
  */
 import { spawnSync } from "child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
@@ -91,6 +91,32 @@ try {
   assert(/not found/i.test(missing.stderr), "prints a clear not-found message");
   assert(missing.stderr.includes(missingPath), "names the missing folder");
   if (missing.status !== 1) console.error(missing.stderr);
+
+  // Running through a symlink must still detect and run the main module.
+  console.log("Symlinked script path:");
+  const symlinkPath = join(root, "validate-drafting-notes-link.mjs");
+  symlinkSync(VALIDATOR, symlinkPath);
+  const symlinkMissing = spawnSync(process.execPath, [symlinkPath, missingPath], { encoding: "utf8" });
+  assert(
+    symlinkMissing.status === 1,
+    `missing folder via symlink exits 1 (got ${symlinkMissing.status})`,
+  );
+  assert(
+    /not found/i.test(symlinkMissing.stderr),
+    "missing folder via symlink prints a clear not-found message",
+  );
+  assert(symlinkMissing.stderr.includes(missingPath), "missing folder via symlink names the folder");
+  const symlinkPass = spawnSync(process.execPath, [symlinkPath, passDir], { encoding: "utf8" });
+  assert(
+    symlinkPass.status === 0,
+    `passing folder via symlink exits 0 (got ${symlinkPass.status})`,
+  );
+  assert(
+    /HTML files checked: 2/.test(symlinkPass.stdout),
+    "passing folder via symlink prints the report",
+  );
+  if (symlinkMissing.status !== 1) console.error(symlinkMissing.stderr);
+  if (symlinkPass.status !== 0) console.error(symlinkPass.stderr);
 
   // Folder with no HTML files.
   console.log("Folder with no HTML files:");
@@ -234,14 +260,6 @@ try {
       block: `<script>const markup = "</div>";</script><style>.x::after { content: "</div>"; }</style>`,
     },
     {
-      label: "strings containing </script> and </style>",
-      block: `<script>const end = "</script>"; const note = "[TODO not visible]";</script><style>.x::after { content: "</style>"; } .y { content: "[TODO not visible]"; }</style>`,
-    },
-    {
-      label: "closing tags inside comments",
-      block: `<script>// </script>\nconst a = "[TODO not visible]";</script><script>/* </script> [TODO not visible] */</script><style>/* </style> [TODO not visible] */</style>`,
-    },
-    {
       label: "HTML comment wrapper inside blocks",
       block: `<script><!--\nconst a = 1;\n--></script><style><!--\n.x {}\n--></style>`,
     },
@@ -301,12 +319,12 @@ try {
   const hiddenMarkerDir = fixture("script-style-hidden-markers", {
     "index.html": htmlPage(
       [
-        `<script>const a = "</script>"; const b = "[TODO: not visible after close-tag string]";</script>`,
-        `<script>// </script>\nconst c = "[TODO: not visible after line comment]";</script>`,
-        `<script>/* </script> [TODO: not visible inside block comment] */</script>`,
-        `<script>const template = \`</script> [TODO: not visible inside template]\`;</script>`,
-        `<style>.x::after { content: "</style>"; } .y { content: "[TODO: not visible after style close-tag string]"; }</style>`,
-        `<style>/* </style> [TODO: not visible inside css comment] */</style>`,
+        `<script>const a = "<\\/script>"; const b = "[TODO: not visible in script string]";</script>`,
+        `<script>// [TODO: not visible in line comment]</script>`,
+        `<script>/* [TODO: not visible inside block comment] */</script>`,
+        `<script>const template = \`[TODO: not visible inside template]\`;</script>`,
+        `<style>.x::after { content: "<\\/style>"; } .y { content: "[TODO: not visible in style string]"; }</style>`,
+        `<style>/* [TODO: not visible inside css comment] */</style>`,
         `<script>/* <!-- --> [Confirm not visible] */</script>`,
         `<style>.z::before { content: "<!-- [Verify not visible] -->"; }</style>`,
         `<p>Visible ordinary copy.</p>`,
@@ -366,7 +384,11 @@ try {
       expected: ["[FIXME]", "[TODO: jsonld comment-like]"],
     },
     {
-      label: "JSON-LD string containing </script>",
+      // Browsers close the script at the first </script>, even inside a JSON
+      // string, so the block is no longer valid JSON-LD: [FIXME] is reported
+      // from the truncated raw JSON-LD body and [NEEDS SOURCE] as visible
+      // text (rather than both as JSON-LD strings).
+      label: "JSON-LD string containing </script> closes the script (browser parsing)",
       html: htmlPage(
         "<p>Ordinary body copy.</p>",
         `<script type="application/ld+json">${JSON.stringify({
@@ -374,15 +396,85 @@ try {
         })}</script>`,
       ),
       expected: ["[FIXME]", "[NEEDS SOURCE]"],
+      expectedCount: 2,
     },
   ];
-  for (const { label, html, expected } of jsonLdCommentCases) {
+  for (const { label, html, expected, expectedCount } of jsonLdCommentCases) {
     const dir = fixture(`jsonld-comments-${label.replace(/[^a-z0-9]+/gi, "-")}`, { "index.html": html });
     const result = runValidator(dir);
     assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
     for (const note of expected) {
       assert(result.stderr.includes(note), `${label}: reports ${note}`);
     }
+    if (expectedCount !== undefined) {
+      assert(
+        new RegExp(`Drafting notes found: ${expectedCount}\\b`).test(result.stdout),
+        `${label}: reports exactly ${expectedCount} notes`,
+      );
+    }
+  }
+
+  // Browser raw-text parsing: a closing tag ends script/style even when it
+  // appears inside a JS/CSS string, template literal, comment or regex, so a
+  // later visible note must be reported.
+  console.log("Browser raw-text closing tags:");
+  const rawTextCloseCases = [
+    {
+      label: "script block comment",
+      body: `<script>/* x </script><p>[Confirm X]</p><script>/* y */</script>`,
+    },
+    {
+      label: "script backtick template",
+      body: `<script>const t = \`x </script><p>[Confirm X]</p><script>/* y */</script>`,
+    },
+    {
+      label: "style comment",
+      body: `<style>/* x </style><p>[Confirm X]</p><style>/* y */</style>`,
+    },
+    {
+      label: "script regex literal followed by comment in another script",
+      body: `<script>const r=/\\/*/;</script><p>[Confirm X]</p><script>/* */</script>`,
+    },
+    {
+      label: "script string containing </script>",
+      body: `<script>const end = "</script>";</script><p>[Confirm X]</p>`,
+    },
+    {
+      label: "style string containing </style>",
+      body: `<style>.x::after { content: "</style>"; }</style><p>[Confirm X]</p>`,
+    },
+    {
+      label: "script line comment containing </script>",
+      body: `<script>// </script><p>[Confirm X]</p><script>/* y */</script>`,
+    },
+    {
+      label: "</script foo> closes the element",
+      body: `<script>/* x </script foo><p>[Confirm X]</p><script>/* y */</script>`,
+    },
+    {
+      label: "</script/> closes the element",
+      body: `<script>/* x </script/><p>[Confirm X]</p><script>/* y */</script>`,
+    },
+  ];
+  for (const { label, body } of rawTextCloseCases) {
+    const dir = fixture(`raw-text-close-${label.replace(/[^a-z0-9]+/gi, "-")}`, {
+      "index.html": htmlPage(body),
+    });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    assert(result.stderr.includes("[Confirm X]"), `${label}: reports [Confirm X]`);
+  }
+
+  // RCDATA elements: `<!--` inside textarea/title is text, not an HTML
+  // comment, and must not hide a later visible note.
+  console.log("RCDATA elements:");
+  for (const tag of ["textarea", "title"]) {
+    const dir = fixture(`rcdata-${tag}`, {
+      "index.html": htmlPage(`<${tag}><!--</${tag}><p>[Confirm X]</p>`),
+    });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${tag}: exits 1 (got ${result.status})`);
+    assert(result.stderr.includes("[Confirm X]"), `${tag}: reports the later [Confirm X] note`);
   }
 
   // Ordinary bracketed copy must not be flagged.
