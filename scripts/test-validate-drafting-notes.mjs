@@ -26,6 +26,21 @@ function runValidator(dir) {
 }
 
 const root = mkdtempSync(join(tmpdir(), "drafting-notes-test-"));
+function fixture(name, files) {
+  const dir = join(root, name);
+  mkdirSync(dir, { recursive: true });
+  for (const [relative, content] of Object.entries(files)) {
+    const path = join(dir, relative);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  return dir;
+}
+
+function htmlPage(body, head = "") {
+  return `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
+}
+
 try {
   // Passing fixture: visible citations and notes only in script/style/attributes/comments.
   const passDir = join(root, "pass");
@@ -67,6 +82,167 @@ try {
   assert(fail.stderr.includes("[Confirm cross-border transfer mechanism and lead supervisory authority, if applicable.]"), "reports the [Confirm ...] note");
   assert(fail.stderr.includes("[TODO: replace with final text]"), "reports the [TODO ...] note");
   assert(/nested\/privacy\.html/.test(fail.stderr), "reports the offending file path");
+
+  // Missing scanned folder.
+  console.log("Missing folder:");
+  const missingPath = join(root, "does-not-exist");
+  const missing = runValidator(missingPath);
+  assert(missing.status === 1, `exits 1 (got ${missing.status})`);
+  assert(/not found/i.test(missing.stderr), "prints a clear not-found message");
+  assert(missing.stderr.includes(missingPath), "names the missing folder");
+  if (missing.status !== 1) console.error(missing.stderr);
+
+  // Folder with no HTML files.
+  console.log("Folder with no HTML files:");
+  const emptyDir = fixture("empty", {});
+  const empty = runValidator(emptyDir);
+  assert(empty.status === 1, `exits 1 for an empty folder (got ${empty.status})`);
+  assert(/no HTML files/i.test(empty.stderr), "prints a clear no-HTML-files message");
+  const textOnlyDir = fixture("text-only", { "notes.txt": "[TODO: not an HTML file]" });
+  const textOnly = runValidator(textOnlyDir);
+  assert(textOnly.status === 1, `exits 1 when only non-HTML files exist (got ${textOnly.status})`);
+  assert(/no HTML files/i.test(textOnly.stderr), "prints a clear no-HTML-files message for non-HTML files");
+
+  // New drafting-note markers, unbracketed TODO:, and bracketed entity forms.
+  console.log("New markers:");
+  const newMarkerCases = [
+    { label: "[FIXME]", html: htmlPage("<p>[FIXME]</p>"), expected: ["[FIXME]"] },
+    { label: "[TODOs]", html: htmlPage("<p>[TODOs]</p>"), expected: ["[TODOs]"] },
+    {
+      label: "[Editor: ...]",
+      html: htmlPage("<p>[Editor: verify the dosage claim]</p>"),
+      expected: ["[Editor: verify the dosage claim]"],
+    },
+    { label: "[NEEDS SOURCE]", html: htmlPage("<p>[NEEDS SOURCE]</p>"), expected: ["[NEEDS SOURCE]"] },
+    {
+      label: "[citation needed]",
+      html: htmlPage("<p>Vitamin D supports immunity [citation needed].</p>"),
+      expected: ["[citation needed]"],
+    },
+    { label: "[Company Name]", html: htmlPage("<p>&copy; 2026 [Company Name]</p>"), expected: ["[Company Name]"] },
+    {
+      label: "unbracketed TODO:",
+      html: htmlPage("<p>Our team reviews each product. TODO: add the founder bio.</p>"),
+      expected: ["TODO:"],
+    },
+    {
+      label: "&lsqb; &rsqb; entity forms",
+      html: htmlPage(
+        "<p>&lsqb;FIXME&rsqb; &lsqb;citation needed&rsqb; &lsqb;TODOs: finish&rsqb; &lsqb;Company Name&rsqb; &lsqb;Editor: check&rsqb; &lsqb;NEEDS SOURCE&rsqb;</p>",
+      ),
+      expected: [
+        "[FIXME]",
+        "[citation needed]",
+        "[TODOs: finish]",
+        "[Company Name]",
+        "[Editor: check]",
+        "[NEEDS SOURCE]",
+      ],
+    },
+  ];
+  for (const { label, html, expected } of newMarkerCases) {
+    const dir = fixture(`marker-${label.replace(/[^a-z0-9]+/gi, "-")}`, { "index.html": html });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    for (const note of expected) {
+      assert(result.stderr.includes(note), `${label}: reports ${note}`);
+    }
+  }
+
+  // Invalid numeric character references must not throw.
+  console.log("Invalid numeric entities:");
+  const invalidEntityPassDir = fixture("invalid-entity-pass", {
+    "index.html": htmlPage("<p>Ranges &#99999999; and &#x110000; and &#xD800;.</p>"),
+  });
+  const invalidEntityPass = runValidator(invalidEntityPassDir);
+  assert(invalidEntityPass.status === 0, `exits 0 with invalid numeric entities (got ${invalidEntityPass.status})`);
+  assert(
+    !/RangeError|Invalid code point/i.test(invalidEntityPass.stderr),
+    "does not throw on invalid numeric entities",
+  );
+  const invalidEntityFailDir = fixture("invalid-entity-fail", {
+    "index.html": htmlPage("<p>&#99999999; [FIXME]</p>"),
+  });
+  const invalidEntityFail = runValidator(invalidEntityFailDir);
+  assert(invalidEntityFail.status === 1, `still flags notes alongside invalid entities (got ${invalidEntityFail.status})`);
+  assert(invalidEntityFail.stderr.includes("[FIXME]"), "reports the note next to an invalid entity");
+  assert(
+    !/RangeError|Invalid code point/i.test(invalidEntityFail.stderr),
+    "does not throw when an invalid entity precedes a note",
+  );
+
+  // Meta description, alt text and JSON-LD strings.
+  console.log("Meta description, alt text and JSON-LD:");
+  const metaDir = fixture("meta-description", {
+    "index.html": htmlPage("<p>Ordinary body copy.</p>", '<meta content="[TODO: meta description copy]" name="description">'),
+  });
+  const metaResult = runValidator(metaDir);
+  assert(metaResult.status === 1, `meta description: exits 1 (got ${metaResult.status})`);
+  assert(metaResult.stderr.includes("[TODO: meta description copy]"), "meta description: reports the note");
+
+  const altDir = fixture("alt-text", {
+    "index.html": htmlPage('<img src="/x.jpg" alt="[FIXME in alt]"><img src="/y.jpg" alt="&lsqb;Company Name&rsqb;">'),
+  });
+  const altResult = runValidator(altDir);
+  assert(altResult.status === 1, `alt text: exits 1 (got ${altResult.status})`);
+  assert(altResult.stderr.includes("[FIXME in alt]"), "alt text: reports a plain note");
+  assert(altResult.stderr.includes("[Company Name]"), "alt text: reports a note in entity form");
+
+  const jsonLdDir = fixture("json-ld", {
+    "index.html": htmlPage(
+      "<p>Ordinary body copy.</p>",
+      `<script type="application/ld+json">${JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            name: "Pause and Flourish",
+            description: "[NEEDS SOURCE]",
+            publisher: { "@type": "Organization", name: "[Company Name]" },
+          },
+        ],
+      })}</script>`,
+    ),
+  });
+  const jsonLdResult = runValidator(jsonLdDir);
+  assert(jsonLdResult.status === 1, `JSON-LD: exits 1 (got ${jsonLdResult.status})`);
+  assert(jsonLdResult.stderr.includes("[NEEDS SOURCE]"), "JSON-LD: reports a top-level string");
+  assert(jsonLdResult.stderr.includes("[Company Name]"), "JSON-LD: reports a nested string");
+
+  // Ordinary bracketed copy must not be flagged.
+  console.log("Ordinary copy:");
+  const ordinaryDir = fixture("ordinary-copy", {
+    "index.html": htmlPage(
+      '<p>[Add to list]</p><p>[Replace every 3 months]</p><p>[Add to cart]</p>' +
+        '<img src="/x.jpg" alt="[Add to bag]"><img src="/y.jpg" alt="[Replace filter every 6 months]">',
+      '<meta name="description" content="[Add to list] and [Replace every 3 months]">' +
+        '<script type="application/ld+json">{"description":"[Add to wishlist] [Replace every 30 days]"}</script>',
+    ),
+  });
+  const ordinary = runValidator(ordinaryDir);
+  console.log("Passing ordinary copy fixture:");
+  assert(ordinary.status === 0, `exits 0 (got ${ordinary.status})`);
+  assert(/Drafting notes found: 0/.test(ordinary.stdout), "reports zero drafting notes for ordinary copy");
+  if (ordinary.status !== 0) console.error(ordinary.stderr);
+
+  const editorialAddReplaceDir = fixture("editorial-add-replace", {
+    "index.html": htmlPage(
+      "<p>[Add a testimonial from a customer]</p><p>[Replace this placeholder with final copy]</p>",
+    ),
+  });
+  const editorialAddReplace = runValidator(editorialAddReplaceDir);
+  assert(
+    editorialAddReplace.status === 1,
+    `editorial [Add ...] / [Replace ...] notes still fail (got ${editorialAddReplace.status})`,
+  );
+  assert(
+    editorialAddReplace.stderr.includes("[Add a testimonial from a customer]"),
+    "reports the editorial [Add ...] note",
+  );
+  assert(
+    editorialAddReplace.stderr.includes("[Replace this placeholder with final copy]"),
+    "reports the editorial [Replace ...] note",
+  );
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
