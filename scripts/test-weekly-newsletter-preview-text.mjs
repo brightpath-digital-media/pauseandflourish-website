@@ -86,6 +86,30 @@ test("no-space text is hard-cut at a shorter explicit limit", () => {
   assert.equal(result, `${long.slice(0, 19)}…`);
 });
 
+test("hard cut does not split a UTF-16 surrogate pair", () => {
+  const long = `${"a".repeat(158)}\u{1F600}${"b".repeat(20)}`;
+  for (const limit of [160, 159, 158, 157, 40]) {
+    const result = truncatePreviewText(long, limit);
+    assert.ok(result.isWellFormed(), `limit ${limit}: result is not well-formed: ${JSON.stringify(result)}`);
+    assert.ok(result.length <= limit, `limit ${limit}: length ${result.length} exceeds limit`);
+  }
+  const result = truncatePreviewText(long, 160);
+  assert.equal(result, `${"a".repeat(158)}…`);
+});
+
+test("tiny limits never return a bare ellipsis", () => {
+  for (const limit of [1, 0, -5]) {
+    const result = truncatePreviewText("abcdef", limit);
+    assert.equal(result, "", `limit ${limit}: expected empty string, got ${JSON.stringify(result)}`);
+  }
+  // Budget is 1 but the only code unit in it is a high surrogate.
+  const emoji = `\u{1F600}${"b".repeat(20)}`;
+  const result = truncatePreviewText(emoji, 2);
+  assert.equal(result, "");
+  assert.ok(truncatePreviewText("abc", 2).isWellFormed());
+  assert.ok(truncatePreviewText("abc", 2).length <= 2);
+});
+
 test("importing the script does not run its main flow", () => {
   const result = spawnSync(
     process.execPath,

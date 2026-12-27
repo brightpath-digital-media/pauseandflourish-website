@@ -569,6 +569,24 @@ try {
     }
   }
 
+  // A self-closed <style/> inside SVG or MathML (foreign content) is an empty
+  // element and must not swallow markup up to a later `<style></style>`.
+  console.log("Self-closed style in foreign content:");
+  for (const foreign of ["svg", "math"]) {
+    const note = `[TODO after ${foreign} style]`;
+    const body = `<${foreign}><style/></${foreign}><p>${note}</p><style></style>`;
+    const dir = fixture(`foreign-self-closed-${foreign}-style`, {
+      "index.html": htmlPage(body),
+    });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${foreign} style: exits 1 (got ${result.status})`);
+    assert(
+      /Drafting notes found: 1\b/.test(result.stdout),
+      `${foreign} style: reports the note exactly once`,
+    );
+    assert(result.stderr.includes(note), `${foreign} style: reports ${note}`);
+  }
+
   // Ordinary bracketed copy must not be flagged.
   console.log("Ordinary copy:");
   const ordinaryDir = fixture("ordinary-copy", {

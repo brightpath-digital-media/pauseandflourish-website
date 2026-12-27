@@ -80,7 +80,11 @@ export function truncatePreviewText(text, maxLength = 160) {
   const budget = maxLength - ellipsis.length;
   if (budget <= 0) return "";
   const breakAt = normalized.lastIndexOf(" ", budget);
-  const cutAt = breakAt > 0 ? breakAt : budget;
+  let cutAt = breakAt > 0 ? breakAt : budget;
+  // Never split a UTF-16 surrogate pair at the cut point.
+  const lastCodeUnit = normalized.charCodeAt(cutAt - 1);
+  if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) cutAt -= 1;
+  if (cutAt <= 0) return "";
   return `${normalized.slice(0, cutAt)}${ellipsis}`;
 }
 

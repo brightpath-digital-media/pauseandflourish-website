@@ -195,9 +195,14 @@ function scanHtml(html) {
     const inForeignContent = svgDepth > 0 || mathDepth > 0;
 
     // Inside SVG or MathML (foreign content), a self-closed element such as
-    // <script .../>, <iframe .../>, <noscript .../> or <xmp .../> ends
-    // immediately and does not swallow the markup that follows it.
-    if (inForeignContent && selfClosing && (name === "script" || HIDDEN_RAW_TEXT_ELEMENTS.has(name))) {
+    // <script .../>, <style .../>, <iframe .../>, <noscript .../> or
+    // <xmp .../> ends immediately and does not swallow the markup that
+    // follows it.
+    if (
+      inForeignContent &&
+      selfClosing &&
+      (name === "script" || name === "style" || HIDDEN_RAW_TEXT_ELEMENTS.has(name))
+    ) {
       i = end + 1;
       continue;
     }
