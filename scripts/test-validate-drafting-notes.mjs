@@ -477,14 +477,84 @@ try {
     assert(result.stderr.includes("[Confirm X]"), `${tag}: reports the later [Confirm X] note`);
   }
 
+  // Contents of noscript, iframe and xmp are not visible page text.
+  console.log("Non-visible elements:");
+  for (const tag of ["noscript", "iframe", "xmp"]) {
+    const hiddenOnlyDir = fixture(`hidden-${tag}`, {
+      "index.html": htmlPage(
+        `<${tag}><p>[Confirm hidden in ${tag}]</p></${tag}><p>Visible copy.</p>`,
+      ),
+    });
+    const hiddenOnly = runValidator(hiddenOnlyDir);
+    assert(
+      hiddenOnly.status === 0,
+      `${tag}: exits 0 when notes appear only inside <${tag}> (got ${hiddenOnly.status})`,
+    );
+    assert(
+      /Drafting notes found: 0/.test(hiddenOnly.stdout),
+      `${tag}: does not report notes inside <${tag}>`,
+    );
+    if (hiddenOnly.status !== 0) console.error(hiddenOnly.stderr);
+
+    const afterDir = fixture(`hidden-${tag}-visible-after`, {
+      "index.html": htmlPage(
+        `<${tag}><!-- [Confirm hidden in ${tag}] --></${tag}><p>[Confirm visible after ${tag}]</p>`,
+      ),
+    });
+    const after = runValidator(afterDir);
+    assert(after.status === 1, `${tag}: still reports a note after <${tag}> (got ${after.status})`);
+    assert(
+      after.stderr.includes(`[Confirm visible after ${tag}]`),
+      `${tag}: reports [Confirm visible after ${tag}]`,
+    );
+    assert(
+      !after.stderr.includes(`[Confirm hidden in ${tag}]`),
+      `${tag}: does not report the hidden note`,
+    );
+  }
+
+  // A self-closed <script/> inside SVG ends immediately and must not swallow
+  // the visible text that follows it.
+  console.log("Self-closed script in SVG:");
+  const svgSelfClosedCases = [
+    {
+      label: "self-closed script followed by a later script",
+      body: `<svg><script xlink:href="/a.js"/></svg><p>[Confirm after svg script]</p><script>const later = 1;</script>`,
+      expected: ["[Confirm after svg script]"],
+      expectedCount: 1,
+    },
+    {
+      label: "self-closed script with whitespace before slash close",
+      body: `<svg><g><script href="/b.js" /></g></svg><p>[Confirm before]</p><p>[Confirm after]</p><script>const later = 2;</script>`,
+      expected: ["[Confirm before]", "[Confirm after]"],
+      expectedCount: 2,
+    },
+  ];
+  for (const { label, body, expected, expectedCount } of svgSelfClosedCases) {
+    const dir = fixture(`svg-self-closed-script-${label.replace(/[^a-z0-9]+/gi, "-")}`, {
+      "index.html": htmlPage(body),
+    });
+    const result = runValidator(dir);
+    assert(result.status === 1, `${label}: exits 1 (got ${result.status})`);
+    assert(
+      new RegExp(`Drafting notes found: ${expectedCount}\\b`).test(result.stdout),
+      `${label}: reports exactly ${expectedCount} notes`,
+    );
+    for (const note of expected) {
+      assert(result.stderr.includes(note), `${label}: reports ${note}`);
+    }
+  }
+
   // Ordinary bracketed copy must not be flagged.
   console.log("Ordinary copy:");
   const ordinaryDir = fixture("ordinary-copy", {
     "index.html": htmlPage(
       '<p>[Add to list]</p><p>[Replace every 3 months]</p><p>[Add to cart]</p>' +
-        '<img src="/x.jpg" alt="[Add to bag]"><img src="/y.jpg" alt="[Replace filter every 6 months]">',
-      '<meta name="description" content="[Add to list] and [Replace every 3 months]">' +
-        '<script type="application/ld+json">{"description":"[Add to wishlist] [Replace every 30 days]"}</script>',
+        '<p>[Your Privacy Choices]</p><p>[your privacy choices]</p>' +
+        '<img src="/x.jpg" alt="[Add to bag]"><img src="/y.jpg" alt="[Replace filter every 6 months]">' +
+        '<img src="/z.jpg" alt="[Your Privacy Choices]">',
+      '<meta name="description" content="[Add to list] and [Replace every 3 months], [Your Privacy Choices]">' +
+        '<script type="application/ld+json">{"description":"[Add to wishlist] [Replace every 30 days] [Your Privacy Choices]"}</script>',
     ),
   });
   const ordinary = runValidator(ordinaryDir);
@@ -510,6 +580,19 @@ try {
   assert(
     editorialAddReplace.stderr.includes("[Replace this placeholder with final copy]"),
     "reports the editorial [Replace ...] note",
+  );
+
+  const yourDraftDir = fixture("editorial-your", {
+    "index.html": htmlPage("<p>[Your company name]</p>"),
+  });
+  const yourDraft = runValidator(yourDraftDir);
+  assert(
+    yourDraft.status === 1,
+    `other [Your ...] drafting notes still fail (got ${yourDraft.status})`,
+  );
+  assert(
+    yourDraft.stderr.includes("[Your company name]"),
+    "reports the [Your ...] drafting note",
   );
 } finally {
   rmSync(root, { recursive: true, force: true });

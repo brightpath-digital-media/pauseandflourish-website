@@ -4,7 +4,8 @@
  * meta descriptions, alt text or JSON-LD strings.
  *
  * Scans HTML files under a build directory (default: dist/public), strips
- * script and style contents and tags, and fails if any remaining visible text
+ * script, style, noscript, iframe and xmp contents and tags, and fails if any
+ * remaining visible text
  * contains a bracketed note that starts with an editorial verb or marker
  * (e.g. "[Confirm ...]", "[TODO ...]"), an unbracketed "TODO:", or a note in a
  * meta description, alt attribute or JSON-LD string. Ordinary bracketed
@@ -49,7 +50,12 @@ const DRAFTING_NOTE = new RegExp(`${BRACKETED_NOTE}|${UNBRACKETED_TODO}`, "gi");
 const ORDINARY_COPY = [
   /^\[\s*add\s+to\s+(?:(?:my|your|the|shopping)\s+)?(?:list|cart|bag|basket|wishlist|wish\s+list|registry|favorites?|favourites?|compare|order)\s*\]$/i,
   /^\[\s*replace\s+(?:the\s+|your\s+)?(?:[a-z][a-z-]*\s+){0,2}every\s+(?:\d+(?:\s*(?:-|–|to)\s*\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:hours?|days?|weeks?|months?|years?)\s*[.!]?\s*\]$/i,
+  /^\[\s*your\s+privacy\s+choices\s*\]$/i,
 ];
+
+// Elements whose contents are not rendered as visible page text: raw-text
+// elements whose body is fallback/script data rather than markup.
+const HIDDEN_RAW_TEXT_ELEMENTS = new Set(["noscript", "iframe", "xmp"]);
 
 function walk(dir) {
   const files = [];
@@ -135,6 +141,7 @@ function scanHtml(html) {
   const tags = [];
   const jsonLdBodies = [];
   let i = 0;
+  let svgDepth = 0;
   while (i < html.length) {
     const lt = html.indexOf("<", i);
     if (lt === -1) {
@@ -175,7 +182,32 @@ function scanHtml(html) {
       break;
     }
     const tag = html.slice(lt, end + 1);
+    const closeName = /^<\/([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
+    if (closeName) {
+      if (closeName === "svg" && svgDepth > 0) svgDepth -= 1;
+      i = end + 1;
+      continue;
+    }
     const name = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
+    const selfClosing = /\/>$/.test(tag);
+
+    // Inside SVG (foreign content), a self-closed <script .../> ends
+    // immediately and does not swallow the markup that follows it.
+    if (name === "script" && svgDepth > 0 && selfClosing) {
+      i = end + 1;
+      continue;
+    }
+
+    if (HIDDEN_RAW_TEXT_ELEMENTS.has(name)) {
+      // These elements hold fallback/raw data, not visible text. Their body
+      // runs to the matching end tag; an unclosed one hides the rest of the
+      // document, as it does in a browser.
+      const close = findRawTextClose(html, end + 1, name);
+      i = close ? close.end : html.length;
+      continue;
+    }
+
+    if (name === "svg" && !selfClosing) svgDepth += 1;
 
     if (name === "script" || name === "style") {
       const bodyStart = end + 1;
