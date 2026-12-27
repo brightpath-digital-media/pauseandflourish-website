@@ -14,7 +14,8 @@
  *
  * Usage: node scripts/validate-drafting-notes.mjs [dir]
  *
- * Non-enforced: not wired into the build or netlify.toml.
+ * Enforced: wired into the npm build script after the rendered-Amazon-anchors
+ * validator, scanning the default dist/public output (netlify.toml runs `pnpm build`).
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "fs";
 import { dirname, join, resolve } from "path";
