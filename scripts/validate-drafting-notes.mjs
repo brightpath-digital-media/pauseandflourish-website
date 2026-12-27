@@ -142,6 +142,7 @@ function scanHtml(html) {
   const jsonLdBodies = [];
   let i = 0;
   let svgDepth = 0;
+  let mathDepth = 0;
   while (i < html.length) {
     const lt = html.indexOf("<", i);
     if (lt === -1) {
@@ -185,15 +186,23 @@ function scanHtml(html) {
     const closeName = /^<\/([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
     if (closeName) {
       if (closeName === "svg" && svgDepth > 0) svgDepth -= 1;
+      if (closeName === "math" && mathDepth > 0) mathDepth -= 1;
       i = end + 1;
       continue;
     }
     const name = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(tag)?.[1]?.toLowerCase();
     const selfClosing = /\/>$/.test(tag);
+    const inForeignContent = svgDepth > 0 || mathDepth > 0;
 
-    // Inside SVG (foreign content), a self-closed <script .../> ends
-    // immediately and does not swallow the markup that follows it.
-    if (name === "script" && svgDepth > 0 && selfClosing) {
+    // Inside SVG or MathML (foreign content), a self-closed element such as
+    // <script .../>, <style .../>, <iframe .../>, <noscript .../> or
+    // <xmp .../> ends immediately and does not swallow the markup that
+    // follows it.
+    if (
+      inForeignContent &&
+      selfClosing &&
+      (name === "script" || name === "style" || HIDDEN_RAW_TEXT_ELEMENTS.has(name))
+    ) {
       i = end + 1;
       continue;
     }
@@ -208,6 +217,7 @@ function scanHtml(html) {
     }
 
     if (name === "svg" && !selfClosing) svgDepth += 1;
+    if (name === "math" && !selfClosing) mathDepth += 1;
 
     if (name === "script" || name === "style") {
       const bodyStart = end + 1;
