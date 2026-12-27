@@ -67,9 +67,12 @@ function plainText(value) {
   return String(value).replace(/\s+/g, " ").trim();
 }
 
-// Truncates preview text to at most maxLength characters total, cutting only at
-// a whitespace boundary so words and numbers (e.g. "S1.25") are never split.
-// An ellipsis is appended only when the text was actually shortened.
+// Truncates preview text to at most maxLength characters total, cutting at a
+// whitespace boundary when one exists within the budget so words and numbers
+// (e.g. "S1.25") are not split. When the text has no whitespace in the first
+// budget characters (e.g. one very long token), it falls back to a hard cut at
+// the budget so the preview is never empty or just an ellipsis. An ellipsis is
+// appended only when the text was actually shortened.
 export function truncatePreviewText(text, maxLength = 160) {
   const normalized = plainText(text ?? "");
   if (normalized.length <= maxLength) return normalized;
@@ -77,8 +80,8 @@ export function truncatePreviewText(text, maxLength = 160) {
   const budget = maxLength - ellipsis.length;
   if (budget <= 0) return "";
   const breakAt = normalized.lastIndexOf(" ", budget);
-  if (breakAt <= 0) return "";
-  return `${normalized.slice(0, breakAt)}${ellipsis}`;
+  const cutAt = breakAt > 0 ? breakAt : budget;
+  return `${normalized.slice(0, cutAt)}${ellipsis}`;
 }
 
 function newsletterDate() {

@@ -57,9 +57,33 @@ test("model name S1.25 is dropped whole rather than split", () => {
   assert.equal(result.includes("S1"), false, "model name must not be partially present");
 });
 
-test("a single token longer than the budget is dropped, not split", () => {
+test("a single token longer than the budget is hard-cut to fit the limit", () => {
   const long = "S1.25".repeat(40);
-  assert.equal(truncatePreviewText(long, 160), "");
+  const result = truncatePreviewText(long, 160);
+  assert.equal(result.length, 160, "hard cut must use the full limit");
+  assert.ok(result.endsWith("…"), "hard cut must end with an ellipsis");
+  const base = result.slice(0, -1);
+  assert.equal(base.length, 159);
+  assert.ok(long.startsWith(base), "kept text must be a prefix of the excerpt");
+  assert.notEqual(result, "");
+  assert.notEqual(result, "…");
+});
+
+test("a very long token with no spaces never yields an empty preview or bare ellipsis", () => {
+  const long = "x".repeat(5000);
+  for (const limit of [160, 80, 2]) {
+    const result = truncatePreviewText(long, limit);
+    assert.ok(result.length > 1, `limit ${limit}: expected more than an ellipsis, got ${JSON.stringify(result)}`);
+    assert.ok(result.length <= limit, `limit ${limit}: length ${result.length} exceeds limit`);
+    assert.ok(result.endsWith("…"), `limit ${limit}: expected an ellipsis`);
+    assert.equal(result.slice(0, -1), long.slice(0, limit - 1), `limit ${limit}: expected a hard cut prefix`);
+  }
+});
+
+test("no-space text is hard-cut at a shorter explicit limit", () => {
+  const long = "abcdefghijklmnopqrstuvwxyz".repeat(10);
+  const result = truncatePreviewText(long, 20);
+  assert.equal(result, `${long.slice(0, 19)}…`);
 });
 
 test("importing the script does not run its main flow", () => {

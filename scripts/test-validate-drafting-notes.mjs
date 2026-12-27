@@ -545,6 +545,30 @@ try {
     }
   }
 
+  // Self-closed iframe, noscript and xmp inside SVG or MathML (foreign content)
+  // are empty elements and must not swallow the visible text after them.
+  console.log("Self-closed hidden raw-text elements in foreign content:");
+  for (const foreign of ["svg", "math"]) {
+    for (const tag of ["iframe", "noscript", "xmp"]) {
+      const body =
+        `<${foreign}><g><${tag} src="/x"/></g></${foreign}>` +
+        `<p>[Confirm after ${foreign} ${tag}]</p>`;
+      const dir = fixture(`foreign-self-closed-${foreign}-${tag}`, {
+        "index.html": htmlPage(body),
+      });
+      const result = runValidator(dir);
+      assert(result.status === 1, `${foreign} ${tag}: exits 1 (got ${result.status})`);
+      assert(
+        /Drafting notes found: 1\b/.test(result.stdout),
+        `${foreign} ${tag}: reports exactly one note`,
+      );
+      assert(
+        result.stderr.includes(`[Confirm after ${foreign} ${tag}]`),
+        `${foreign} ${tag}: reports the later note`,
+      );
+    }
+  }
+
   // Ordinary bracketed copy must not be flagged.
   console.log("Ordinary copy:");
   const ordinaryDir = fixture("ordinary-copy", {
