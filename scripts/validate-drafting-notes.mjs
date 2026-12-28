@@ -14,8 +14,8 @@
  *
  * Usage: node scripts/validate-drafting-notes.mjs [dir]
  *
- * Enforced: wired into the npm build script after the rendered-Amazon-anchors
- * validator, scanning the default dist/public output (netlify.toml runs `pnpm build`).
+ * Enforced: netlify.toml runs this on dist/public after scripts/prerender.mjs (not
+ * part of the npm build script, because pages only exist after prerendering).
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "fs";
 import { dirname, join, resolve } from "path";
