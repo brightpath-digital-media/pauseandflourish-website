@@ -10,7 +10,7 @@ export default function About() {
     updateDocumentMeta({
       title: "About PauseAndFlourish | Evidence-Based Menopause Reviews",
       description:
-        "PauseAndFlourish is your trusted source for expert, evidence-based menopause and perimenopause product reviews and wellness guidance for women.",
+        "PauseAndFlourish is your trusted source for evidence-based menopause and perimenopause product reviews and wellness guidance for women.",
       canonical: "https://pauseandflourish.com/about",
     });
 

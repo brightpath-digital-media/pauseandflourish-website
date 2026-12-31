@@ -297,7 +297,7 @@ export default function Home() {
 
       <section className="py-16">
         <div className="container">
-          <SectionHead label="Tested & recommended" title="Editor's picks" href="/reviews" cta="All reviews" />
+          <SectionHead label="Researched & recommended" title="Editor's picks" href="/reviews" cta="All reviews" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {editorPicks.slice(0, 3).map(product => (<ProductCard key={product.id} product={product} variant="featured" />))}
           </div>

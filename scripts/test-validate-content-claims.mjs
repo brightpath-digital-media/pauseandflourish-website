@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/**
+ * Tests for scripts/validate-content-claims.mjs (node only, no dependencies).
+ */
+import { spawnSync } from "child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const VALIDATOR = join(__dirname, "validate-content-claims.mjs");
+
+let failures = 0;
+function assert(condition, message) {
+  if (condition) {
+    console.log(`  ✓ ${message}`);
+  } else {
+    failures += 1;
+    console.error(`  ✗ ${message}`);
+  }
+}
+
+function runValidator(dir) {
+  const args = dir ? [VALIDATOR, dir] : [VALIDATOR];
+  return spawnSync(process.execPath, args, { encoding: "utf8" });
+}
+
+const root = mkdtempSync(join(tmpdir(), "content-claims-test-"));
+function fixture(name, files) {
+  const dir = join(root, name);
+  mkdirSync(dir, { recursive: true });
+  for (const [relative, content] of Object.entries(files)) {
+    const path = join(dir, relative);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  return dir;
+}
+
+try {
+  // Passing fixture: research-based wording, plus legitimate "tested"
+  // compounds and excluded product/citation files that must not trip the gate.
+  const passDir = fixture("pass", {
+    "client/src/pages/Trust.tsx":
+      `export default () => <p>Research-based reviews. Evidence-based guidance. Third-party tested extracts. Our editorial team scores each product.</p>;`,
+    "client/src/lib/products.ts":
+      `export const x = "Expert Tested and hands-on tested product copy";`,
+    "client/src/lib/researchArticles.ts":
+      `export const citation = "Expert review of clinical pharmacology. 2025.";`,
+    "client/index.html":
+      `<meta name="description" content="Research-based menopause product reviews" />`,
+    "scripts/static-bodies.json": `{"a":"Expert review of clinical pharmacology","b":"not separately hands-on tested"}`,
+    "client/public/robots.txt": "User-agent: *\nAllow: /",
+    "email-templates/welcome-emails.md": "New research-based reviews every Monday.",
+    "scripts/prerender.mjs": "const d = `Research-based review of ${name}.`;",
+  });
+  const pass = runValidator(passDir);
+  console.log("Passing fixture:");
+  assert(pass.status === 0, `exits 0 (got ${pass.status})`);
+  assert(/0 prohibited/.test(pass.stdout), "reports zero prohibited claims");
+  assert(/8 files checked/.test(pass.stdout), "reports files checked");
+  if (pass.status !== 0) console.error(pass.stderr);
+
+  // Failing fixture: each prohibited phrase family is caught with file path.
+  const failDir = fixture("fail", {
+    "client/src/pages/AllReviews.tsx": `export default () => <p>Expert Tested</p>;`,
+    "client/src/pages/ProductReview.tsx": "const d = `Expert review of ${name}`;",
+    "client/src/pages/StagePage.tsx": "const d = `Expert-reviewed products and guidance`;",
+    "client/src/pages/Picks.tsx": `const t = "Expert picks for midlife";`,
+    "client/src/pages/Tested.tsx": `const t = "We tested every product";`,
+    "client/src/pages/Home.tsx": `const t = "Hands-on tested";`,
+    "client/index.html": `<meta content="We've tested every supplement" />`,
+    "client/public/404.html": `<p>Tested & recommended by our team</p>`,
+    "email-templates/welcome-emails.md": "reviews — tested, researched, and honestly rated",
+    "scripts/prerender.mjs": `const t = "Tested by our team";`,
+  });
+  const fail = runValidator(failDir);
+  console.log("Failing fixture:");
+  assert(fail.status === 1, `exits 1 (got ${fail.status})`);
+  assert(/Content claim gate failed/.test(fail.stderr), "prints the gate failure header");
+  assert(fail.stderr.includes("client/src/pages/AllReviews.tsx:1") && fail.stderr.includes("Expert Tested"), "catches Expert Tested");
+  assert(fail.stderr.includes("ProductReview.tsx") && fail.stderr.includes("Expert review"), "catches Expert review of");
+  assert(fail.stderr.includes("StagePage.tsx") && fail.stderr.includes("Expert-reviewed"), "catches Expert-reviewed");
+  assert(fail.stderr.includes("Picks.tsx") && fail.stderr.includes("Expert picks"), "catches Expert picks");
+  assert(fail.stderr.includes("Tested.tsx") && fail.stderr.includes("We tested"), "catches We tested");
+  assert(fail.stderr.includes("Home.tsx") && fail.stderr.includes("Hands-on tested"), "catches Hands-on tested");
+  assert(fail.stderr.includes("client/index.html") && fail.stderr.includes("We've tested"), "catches We've tested");
+  assert(fail.stderr.includes("client/public/404.html"), "catches Tested & recommended in static HTML");
+  assert(fail.stderr.includes("welcome-emails.md") && fail.stderr.includes("tested, researched"), "catches tested, researched");
+  assert(fail.stderr.includes("scripts/prerender.mjs") && fail.stderr.includes("Tested by our team"), "catches Tested by our team");
+  if (fail.status !== 1) console.error(fail.stderr);
+
+  // Missing scanned folder.
+  console.log("Missing folder:");
+  const missingPath = join(root, "does-not-exist");
+  const missing = runValidator(missingPath);
+  assert(missing.status === 1, `exits 1 (got ${missing.status})`);
+  assert(/not found/i.test(missing.stderr), "prints a clear not-found message");
+  assert(missing.stderr.includes(missingPath), "names the missing folder");
+
+  // Repository itself must pass.
+  console.log("Repository scan:");
+  const repo = runValidator();
+  assert(repo.status === 0, `repo exits 0 (got ${repo.status})`);
+  if (repo.status !== 0) console.error(repo.stderr);
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}
+
+if (failures > 0) {
+  console.error(`\n${failures} content-claims validator test assertion(s) failed.`);
+  process.exit(1);
+}
+console.log("\nAll content-claims validator tests passed.");

@@ -41,7 +41,7 @@ Here's the truth: what you're experiencing is real, and you're not alone.
 We've built a complete resource for women in Early Perimenopause — covering symptoms, what to expect next, and the full product catalog curated for your stage.
 → https://pauseandflourish.com/stage/early-perimenopause
 
-Every Monday, we publish a new expert-reviewed product review or comparison. You'll get it straight to your inbox.
+Every Monday, we publish a new research-based product review or comparison. You'll get it straight to your inbox.
 
 With care,
 **The Pause & Flourish Editorial Team**
@@ -87,7 +87,7 @@ This is not a sign that something is wrong. This is your body navigating one of 
 Everything you need to know about Late Perimenopause — what's normal, what's not, and what works.
 → https://pauseandflourish.com/stage/late-perimenopause
 
-New expert reviews every Monday, delivered straight to your inbox.
+New research-based reviews every Monday, delivered straight to your inbox.
 
 With care,
 **The Pause & Flourish Editorial Team**
@@ -132,7 +132,7 @@ The good news: this is one of the most well-researched phases of women's health,
 **Your personalized stage guide:**
 → https://pauseandflourish.com/stage/early-menopause
 
-New expert reviews every Monday, delivered straight to your inbox.
+New research-based reviews every Monday, delivered straight to your inbox.
 
 With care,
 **The Pause & Flourish Editorial Team**
@@ -175,7 +175,7 @@ Hot flashes may be easing, but the underlying changes to bone density, cardiovas
 **Your personalized stage guide:**
 → https://pauseandflourish.com/stage/early-postmenopause
 
-New expert reviews every Monday, delivered straight to your inbox.
+New research-based reviews every Monday, delivered straight to your inbox.
 
 With care,
 **The Pause & Flourish Editorial Team**
@@ -220,7 +220,7 @@ Women in this stage often tell us they wish they'd started their supplement regi
 **Your personalized stage guide:**
 → https://pauseandflourish.com/stage/late-postmenopause
 
-New expert reviews every Monday, delivered straight to your inbox.
+New research-based reviews every Monday, delivered straight to your inbox.
 
 With care,
 **The Pause & Flourish Editorial Team**
@@ -231,7 +231,7 @@ https://pauseandflourish.com
 ---
 
 ## EMAIL 6: Generic Welcome (No Stage / Fallback)
-**Subject:** Welcome to Pause & Flourish — Expert Menopause Guidance, Every Week
+**Subject:** Welcome to Pause & Flourish — Evidence-Based Menopause Guidance, Every Week
 
 **Preview text:** Honest reviews, real research, and products that actually work — curated for you.
 
@@ -244,7 +244,7 @@ Welcome to Pause & Flourish. We're so glad you're here.
 We built this community for women who are tired of vague advice and want honest, research-backed guidance on navigating menopause — from the first irregular period to thriving in postmenopause and beyond.
 
 Every week, our editorial team publishes:
-- **In-depth product reviews** — tested, researched, and honestly rated
+- **In-depth product reviews** — researched and honestly rated
 - **Head-to-head comparisons** — so you never have to guess which product is right for you
 - **Stage-specific guides** — because Early Perimenopause and Late Postmenopause are completely different experiences
 

@@ -26,7 +26,7 @@ export default function MenopauseStagePage() {
     if (!stage) return;
     updateDocumentMeta({
       title: `${stage.name} Products & Guide | PauseAndFlourish`,
-      description: `Expert-reviewed products and guidance for ${stage.name}. ${stage.description}`,
+      description: `Research-based product reviews and guidance for ${stage.name}. ${stage.description}`,
       keywords: `${stage.name.toLowerCase()} products, ${stage.name.toLowerCase()} supplements, menopause ${stage.slug} guide`,
       canonical: `https://pauseandflourish.com/stage/${stage.slug}`,
     });

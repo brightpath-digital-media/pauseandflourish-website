@@ -111,7 +111,7 @@ async function callOpenAI(prompt) {
 }
 
 async function generateProductReview(candidate) {
-  const prompt = `You are a menopause health expert writing a detailed, evidence-based product review for PauseAndFlourish.com — a trusted resource for women navigating menopause and perimenopause.
+  const prompt = `You are a menopause health writer producing a detailed, evidence-based product review for PauseAndFlourish.com — a trusted resource for women navigating menopause and perimenopause. Base every statement on published research and product information; the site does not perform hands-on product testing.
 
 Write a review for: "${candidate.name}" by ${candidate.brand} (Amazon ASIN: ${candidate.asin})
 Category: ${candidate.category}
@@ -140,7 +140,7 @@ Be accurate, helpful, and honest. Acknowledge limitations. Focus on menopause-sp
 }
 
 async function generateComparisonContent(candidate, product1Name, product2Name) {
-  const prompt = `You are a menopause health expert writing a head-to-head product comparison for PauseAndFlourish.com.
+  const prompt = `You are a menopause health writer producing a research-based head-to-head product comparison for PauseAndFlourish.com. Base every statement on published research and product information; the site does not perform hands-on product testing.
 
 Compare: "${product1Name}" vs "${product2Name}"
 Category: ${candidate.category}

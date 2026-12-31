@@ -139,7 +139,7 @@ export default function AllComparisons() {
   useEffect(() => {
     updateDocumentMeta({
       title: "Menopause Product Comparisons | PauseAndFlourish",
-      description: "Expert head-to-head comparisons of the best menopause supplements, cooling products, and wellness solutions. Find out which product wins for your stage.",
+      description: "Research-based head-to-head comparisons of the best menopause supplements, cooling products, and wellness solutions. Find out which product wins for your stage.",
       canonical: "https://pauseandflourish.com/comparisons",
     });
     // Pre-select menopause stage from saved quiz result

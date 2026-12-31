@@ -374,7 +374,7 @@ console.log("\n📄 Static pages:");
 writeRoute("/", {
   title: "PauseAndFlourish — Menopause & Perimenopause Product Reviews",
   description:
-    "Expert reviews of menopause supplements, cooling products, sleep aids, and wellness tools. Evidence-based guidance for every stage of the transition.",
+    "Research-based reviews of menopause supplements, cooling products, sleep aids, and wellness tools. Evidence-based guidance for every stage of the transition.",
   canonical: `${BASE_URL}/`,
   ogType: "website",
   jsonLd: siteGraph({
@@ -385,7 +385,7 @@ writeRoute("/", {
     isPartOf: { "@id": `${BASE_URL}/#website` },
     about: { "@id": `${BASE_URL}/#organization` },
     description:
-      "Expert reviews of menopause supplements, cooling products, sleep aids, and wellness tools.",
+      "Research-based reviews of menopause supplements, cooling products, sleep aids, and wellness tools.",
   }),
 });
 
@@ -393,7 +393,7 @@ writeRoute("/", {
 writeRoute("/reviews", {
   title: "All Menopause Product Reviews | PauseAndFlourish",
   description:
-    "Browse all expert menopause product reviews across supplements, cooling, sleep, skincare, bone health, and intimate wellness.",
+    "Browse all research-based menopause product reviews across supplements, cooling, sleep, skincare, bone health, and intimate wellness.",
   canonical: `${BASE_URL}/reviews`,
   jsonLd: siteGraph(
     breadcrumb([
@@ -406,7 +406,7 @@ writeRoute("/reviews", {
       url: `${BASE_URL}/reviews`,
       name: "All Menopause Product Reviews",
       isPartOf: { "@id": `${BASE_URL}/#website` },
-      description: "Browse all expert menopause product reviews.",
+      description: "Browse all research-based menopause product reviews.",
     }
   ),
 });
@@ -429,7 +429,7 @@ writeRoute("/comparisons", {
 writeRoute("/about", {
   title: "About PauseAndFlourish | Evidence-Based Menopause Reviews",
   description:
-    "PauseAndFlourish is your trusted source for expert, evidence-based menopause and perimenopause product reviews and wellness guidance for women.",
+    "PauseAndFlourish is your trusted source for evidence-based menopause and perimenopause product reviews and wellness guidance for women.",
   canonical: `${BASE_URL}/about`,
   jsonLd: siteGraph(
     breadcrumb([
@@ -559,7 +559,7 @@ for (const cat of categoryDefs) {
 
   writeRoute(`/category/${cat.slug}`, {
     title: `${cat.name} Reviews | PauseAndFlourish`,
-    description: trunc(`${cat.description} Read our expert reviews and comparisons.`, 155),
+    description: trunc(`${cat.description} Read our research-based reviews and comparisons.`, 155),
     canonical: `${BASE_URL}/category/${cat.slug}`,
     jsonLd: siteGraph(
       breadcrumb([
@@ -593,7 +593,7 @@ for (const stage of menopauseStages) {
 
   writeRoute(`/stage/${stage.slug}`, {
     title: `${stage.name} Products & Guide | PauseAndFlourish`,
-    description: trunc(`Expert-reviewed products and guidance for ${stage.name}. ${stage.description}`, 155),
+    description: trunc(`Research-based product reviews and guidance for ${stage.name}. ${stage.description}`, 155),
     canonical: `${BASE_URL}/stage/${stage.slug}`,
     jsonLd: siteGraph(
       breadcrumb([
@@ -615,8 +615,8 @@ for (const product of productList) {
   const name = product.name || slug;
   const brand = product.brand || "";
   const desc = product.shortDescription
-    ? trunc(`Expert review of ${name} by ${brand}. ${product.shortDescription}`, 155)
-    : trunc(`Expert review of ${name}. Evidence-based menopause product review by PauseAndFlourish.`, 155);
+    ? trunc(`Research-based review of ${name} by ${brand}. ${product.shortDescription}`, 155)
+    : trunc(`Research-based review of ${name}. Evidence-based menopause product review by PauseAndFlourish.`, 155);
 
   // Editorial review schema (no fabricated aggregate rating)
   const editorialRating = product.score ? Math.round((product.score / 10) * 5 * 10) / 10 : null;
