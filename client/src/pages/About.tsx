@@ -30,7 +30,7 @@ export default function About() {
         name: "PauseAndFlourish",
       },
       description:
-        "A team of women's health researchers and writers specializing in menopause, perimenopause, and midlife wellness. Our reviews are grounded in clinical evidence, ingredient science, and real-world user data.",
+        "A team of women's health researchers and writers specializing in menopause, perimenopause, and midlife wellness. Our reviews are grounded in clinical evidence, ingredient science, and published research.",
       knowsAbout: [
         "Menopause",
         "Perimenopause",
@@ -67,7 +67,7 @@ export default function About() {
           <p className="font-body leading-relaxed" style={{ color: "var(--pf-ink)" }}>
             We research and review every product we feature — from widely available supplements
             to specialized wellness devices — and give you our honest assessment based on
-            ingredient science, clinical evidence, and real-world user data. Our reviews cover
+            ingredient science, clinical evidence, and published research. Our reviews cover
             menopause supplements, hot flash relief products, sleep aids, intimate health
             solutions, menopause skincare, bone health support, and cognitive wellness tools.
           </p>
@@ -109,7 +109,7 @@ export default function About() {
                 <p className="font-body text-sm leading-relaxed" style={{ color: "var(--pf-ink)" }}>
                   Our editorial team specializes in menopause, perimenopause, and midlife
                   wellness. Every review is grounded in clinical evidence, ingredient science,
-                  and aggregated real-world user data. We do not accept payment for positive
+                  and published research. We do not accept payment for positive
                   reviews, and our affiliate relationships never influence our ratings or
                   recommendations.
                 </p>
@@ -139,8 +139,8 @@ export default function About() {
 
           <p className="font-body leading-relaxed" style={{ color: "var(--pf-ink)" }}>
             Every product we review is evaluated against a rigorous multi-factor framework:
-            ingredient quality and clinical evidence, real-world efficacy based on aggregated
-            user data, value for money, safety profile, and suitability for specific menopause
+            ingredient quality and clinical evidence, published research on symptom-specific
+            outcomes, value for money, safety profile, and suitability for specific menopause
             stages. Our ratings reflect the aggregate of these factors weighted by their
             importance to women at that stage of the transition.
           </p>

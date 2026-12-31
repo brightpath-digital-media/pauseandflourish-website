@@ -30,7 +30,7 @@ export default function Methodology() {
           name: "How does PauseAndFlourish evaluate menopause products?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "We evaluate every product against five criteria: ingredient quality and clinical evidence (40%), real-world efficacy based on aggregated user data (25%), value for money (15%), safety profile (10%), and suitability for specific menopause stages (10%). Each criterion is scored 1–10 and weighted to produce a final composite score.",
+            text: "We evaluate every product against five criteria: ingredient quality and clinical evidence (40%), symptom-specific research evidence (25%), value for money (15%), safety profile (10%), and suitability for specific menopause stages (10%). Each criterion is scored 1–10 and weighted to produce a final composite score.",
           },
         },
         {
@@ -117,7 +117,7 @@ export default function Methodology() {
               <tbody>
                 {[
                   ["Ingredient Quality & Clinical Evidence", "40%", "Peer-reviewed studies, standardized extracts, dosage alignment with clinical trials"],
-                  ["Real-World Efficacy", "25%", "Aggregated user data, verified purchase reviews, symptom-specific outcomes"],
+                  ["Symptom-Specific Evidence", "25%", "Published research on symptom-specific outcomes and how a formula's ingredients are studied"],
                   ["Value for Money", "15%", "Cost per serving, subscription options, price vs. comparable products"],
                   ["Safety Profile", "10%", "Known drug interactions, contraindications, third-party testing"],
                   ["Stage Suitability", "10%", "Alignment with the target menopause stage's specific symptom profile"],
@@ -143,7 +143,7 @@ export default function Methodology() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               { range: "9.0 – 10.0", label: "Exceptional", desc: "Best-in-class. Editor's Pick designation.", color: "var(--pf-primary)" },
-              { range: "8.0 – 8.9", label: "Excellent", desc: "Highly recommended. Strong evidence and real-world results.", color: "#4CAF50" },
+              { range: "8.0 – 8.9", label: "Excellent", desc: "Highly recommended. Strong published evidence.", color: "#4CAF50" },
               { range: "7.0 – 7.9", label: "Good", desc: "Worth considering. Some trade-offs.", color: "var(--pf-accent)" },
               { range: "Below 7.0", label: "Not Recommended", desc: "Significant limitations. Better alternatives exist.", color: "#E53935" },
             ].map(({ range, label, desc, color }) => (
@@ -239,8 +239,8 @@ export default function Methodology() {
           <p className="font-body leading-relaxed" style={{ color: "var(--pf-ink)" }}>
             We publish new reviews every Monday. Existing reviews are checked weekly and
             updated whenever: (1) new clinical evidence emerges for a key ingredient, (2) a
-            product formulation changes materially, (3) pricing shifts by more than 15%, or
-            (4) the aggregate user rating on Amazon changes by 0.2 stars or more. Each review
+            product formulation changes materially, (3) product information or availability
+            changes, or (4) we identify a material error in our research. Each review
             displays its original publish date; material updates are noted with an updated
             date.
           </p>
@@ -268,8 +268,8 @@ export default function Methodology() {
                 a: "We reference peer-reviewed studies from PubMed and Cochrane Reviews, and draw on guidance from the Menopause Society (NAMS) and the British Menopause Society.",
               },
               {
-                q: "Are your Amazon ratings the same as your editorial scores?",
-                a: "No. Our editorial scores (1–10) are our own assessment based on the five-factor framework above. Amazon star ratings reflect consumer reviews on Amazon and are displayed for reference only.",
+                q: "Are your editorial scores based on Amazon ratings?",
+                a: "No. Our editorial scores (1–10) are our own assessment based on the five-factor framework above, using published clinical evidence and product information.",
               },
             ].map(({ q, a }, i) => (
               <div

@@ -126,7 +126,7 @@ The good news: this is one of the most well-researched phases of women's health,
 💊 **Estroven Complete Menopause Relief** — Comprehensive multi-symptom support for the transition into post-menopause.
 → Read our full review: https://pauseandflourish.com/review/estroven-complete-menopause-relief
 
-💧 **Replens Long-Lasting Vaginal Moisturizer** — Essential for vaginal health at this stage. Clinically proven to restore moisture balance.
+💧 **Replens Long-Lasting Vaginal Moisturizer** — A fragrance-free vaginal moisturizer for dryness at this stage.
 → Read our full review: https://pauseandflourish.com/review/replens-long-lasting-vaginal-moisturizer
 
 **Your personalized stage guide:**
@@ -254,13 +254,13 @@ Take our free 8-question Menopause Stage Quiz and get personalized product recom
 
 **Our most-read reviews right now:**
 
-🌿 **Remifemin Menopause Supplement** — Our #1 rated supplement for hot flashes and hormonal balance.
+🌿 **Remifemin Menopause Supplement** — A black cohosh supplement included in our research on hot flashes.
 → https://pauseandflourish.com/review/remifemin-menopause-supplement
 
 🦴 **Citracal Maximum Plus Calcium** — The bone health supplement we recommend most for post-menopausal women.
 → https://pauseandflourish.com/review/citracal-maximum-plus-calcium
 
-💧 **Replens Long-Lasting Vaginal Moisturizer** — Clinically proven and consistently our top-rated intimate health product.
+💧 **Replens Long-Lasting Vaginal Moisturizer** — A fragrance-free vaginal moisturizer in our intimate health category.
 → https://pauseandflourish.com/review/replens-long-lasting-vaginal-moisturizer
 
 New reviews every Monday. No spam, ever. Unsubscribe at any time.
