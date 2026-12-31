@@ -213,7 +213,7 @@ export default function QuizEmailCapture({
       </div>
 
       <p className="font-body text-sm leading-relaxed mb-6" style={{ color: "var(--pf-soft-ink)" }}>
-        Enter your email to receive our top-rated products for <strong>{stageLabel}</strong> — 
+        Enter your email to receive our research-based product picks for <strong>{stageLabel}</strong> —
         editor's picks, evidence summaries, and a downloadable stage guide, all tailored to where you are.
       </p>
 

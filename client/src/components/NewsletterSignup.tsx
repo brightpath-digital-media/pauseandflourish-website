@@ -147,8 +147,8 @@ export default function NewsletterSignup({
             className="text-lg mb-8 max-w-xl mx-auto"
             style={{ color: "rgba(250,247,244,0.85)" }}
           >
-            Join thousands of women who receive our latest product reviews,
-            clinical research summaries, and stage-specific wellness tips every week.
+            Receive our latest product reviews, clinical research summaries,
+            and stage-specific wellness tips every week.
           </p>
           <div className="max-w-md mx-auto">{form}</div>
         </div>

@@ -40,7 +40,8 @@ function fixture(name, files) {
 
 try {
   // Passing fixture: research-based wording, plus legitimate "tested"
-  // compounds and excluded product/citation files that must not trip the gate.
+  // compounds and excluded product/citation/generated files that must not
+  // trip the gate.
   const passDir = fixture("pass", {
     "client/src/pages/Trust.tsx":
       `export default () => <p>Research-based reviews. Evidence-based guidance. Third-party tested extracts. Our editorial team scores each product.</p>;`,
@@ -51,16 +52,34 @@ try {
     "client/index.html":
       `<meta name="description" content="Research-based menopause product reviews" />`,
     "scripts/static-bodies.json": `{"a":"Expert review of clinical pharmacology","b":"not separately hands-on tested"}`,
+    "client/public/sitemap.xml":
+      `<?xml version="1.0" encoding="UTF-8"?><urlset><url><loc>https://pauseandflourish.com/research/clinically-proven-hot-flash-2026</loc></url><url><loc>https://pauseandflourish.com/research/top-rated-picks</loc></url><url><loc>https://pauseandflourish.com/research/verified-purchase-review</loc></url></urlset>`,
     "client/public/robots.txt": "User-agent: *\nAllow: /",
     "email-templates/welcome-emails.md": "New research-based reviews every Monday.",
     "scripts/prerender.mjs": "const d = `Research-based review of ${name}.`;",
+    "client/src/pages/Instructions.tsx":
+      `export default () => <p>Join 2 sections to get the newsletter. Guidance for people in early menopause.</p>;`,
+    "email-templates/promo.md": "Join our community. Read our guide for readers in early peri.",
   });
   const pass = runValidator(passDir);
   console.log("Passing fixture:");
   assert(pass.status === 0, `exits 0 (got ${pass.status})`);
   assert(/0 prohibited/.test(pass.stdout), "reports zero prohibited claims");
-  assert(/8 files checked/.test(pass.stdout), "reports files checked");
+  assert(/11 files checked/.test(pass.stdout), "reports files checked");
   if (pass.status !== 0) console.error(pass.stderr);
+
+  // Generated sitemap slugs are excluded by path, not by phrase: the same
+  // prohibited slug in a scanned XML file must still fail.
+  const sitemapOnlyDir = fixture("sitemap-not-excluded", {
+    "client/public/other.xml":
+      `<urlset><url><loc>https://pauseandflourish.com/research/clinically-proven-hot-flash-2026</loc></url></urlset>`,
+  });
+  const sitemapOnly = runValidator(sitemapOnlyDir);
+  console.log("Sitemap exclusion is path-specific:");
+  assert(sitemapOnly.status === 1, `exits 1 (got ${sitemapOnly.status})`);
+  assert(sitemapOnly.stderr.includes("client/public/other.xml"), "flags the non-excluded XML file");
+  assert(sitemapOnly.stderr.includes("clinically-proven"), "catches clinically-proven in a slug");
+  if (sitemapOnly.status !== 1) console.error(sitemapOnly.stderr);
 
   // Failing fixture: each prohibited phrase family is caught with file path.
   const failDir = fixture("fail", {
@@ -70,10 +89,18 @@ try {
     "client/src/pages/Picks.tsx": `const t = "Expert picks for midlife";`,
     "client/src/pages/Tested.tsx": `const t = "We tested every product";`,
     "client/src/pages/Home.tsx": `const t = "Hands-on tested";`,
+    "client/src/pages/Methodology.tsx": `const t = "Clinically proven and verified purchase reviews";`,
+    "client/src/pages/Rankings.tsx": `const t = "Our #1 rated and top rated supplement";`,
+    "client/src/pages/Reviews.tsx": `const t = "based on verified purchasers";`,
     "client/index.html": `<meta content="We've tested every supplement" />`,
     "client/public/404.html": `<p>Tested & recommended by our team</p>`,
     "email-templates/welcome-emails.md": "reviews — tested, researched, and honestly rated",
     "scripts/prerender.mjs": `const t = "Tested by our team";`,
+    "client/src/pages/Join.tsx": `const t = "Join thousands of women today";`,
+    "client/src/pages/Trust.tsx": `const t = "Trusted by millions of readers";`,
+    "client/src/pages/Count.tsx": `const t = "Join 10,000 people";`,
+    "client/src/pages/Vague.tsx": `const t = "Trusted by a number of people";`,
+    "email-templates/digest.md": "The #1 supplement we recommend for sleep disruption.",
   });
   const fail = runValidator(failDir);
   console.log("Failing fixture:");
@@ -85,10 +112,20 @@ try {
   assert(fail.stderr.includes("Picks.tsx") && fail.stderr.includes("Expert picks"), "catches Expert picks");
   assert(fail.stderr.includes("Tested.tsx") && fail.stderr.includes("We tested"), "catches We tested");
   assert(fail.stderr.includes("Home.tsx") && fail.stderr.includes("Hands-on tested"), "catches Hands-on tested");
+  assert(fail.stderr.includes("Methodology.tsx") && fail.stderr.includes("Clinically proven"), "catches Clinically proven");
+  assert(fail.stderr.includes("Methodology.tsx") && fail.stderr.includes("verified purchase"), "catches verified purchase");
+  assert(fail.stderr.includes("Rankings.tsx") && fail.stderr.includes("#1 rated"), "catches #1 rated");
+  assert(fail.stderr.includes("Rankings.tsx") && fail.stderr.includes("top rated"), "catches top rated");
+  assert(fail.stderr.includes("Reviews.tsx") && fail.stderr.includes("verified purchasers"), "catches verified purchasers");
   assert(fail.stderr.includes("client/index.html") && fail.stderr.includes("We've tested"), "catches We've tested");
   assert(fail.stderr.includes("client/public/404.html"), "catches Tested & recommended in static HTML");
   assert(fail.stderr.includes("welcome-emails.md") && fail.stderr.includes("tested, researched"), "catches tested, researched");
   assert(fail.stderr.includes("scripts/prerender.mjs") && fail.stderr.includes("Tested by our team"), "catches Tested by our team");
+  assert(fail.stderr.includes("Join.tsx:1") && fail.stderr.includes("Join thousands of women"), "catches Join thousands of women");
+  assert(fail.stderr.includes("Trust.tsx:1") && fail.stderr.includes("Trusted by millions of readers"), "catches Trusted by millions of readers");
+  assert(fail.stderr.includes("Count.tsx:1") && fail.stderr.includes("Join 10,000 people"), "catches Join 10,000 people");
+  assert(fail.stderr.includes("Vague.tsx:1") && fail.stderr.includes("Trusted by a number of people"), "catches Trusted by a number of people");
+  assert(fail.stderr.includes("digest.md") && fail.stderr.includes("#1 supplement we recommend"), "catches #1 ... recommend");
   if (fail.status !== 1) console.error(fail.stderr);
 
   // Missing scanned folder.
