@@ -92,7 +92,7 @@ const weeklyProducts = [
     shortDescription: "Evaporative cooling towel — a simple tool to try for hot flashes.",
     fullReview: `The Mission Enduracool Instant Cooling Towel is a practical tool for managing hot flashes. Wet the towel, wring it out, and snap it in the air — it cools through evaporation.\n\nFor hot flash management, the towel can be applied to the back of the neck, wrists, or forehead — pulse points where cooling is commonly used. Some women who use it report relief from the acute discomfort of hot flashes, particularly during sleep or exercise.\n\nIt is a practical, reusable hot flash tool; check the current Amazon listing for price and availability.`,
     pros: ["Cools through evaporation", "Easy to rewet", "Reusable and machine washable", "Works without batteries or electricity"],
-    cons: ["Requires water to activate", "Needs re-wetting after 2 hours", "Less discreet than cooling sprays for office use"],
+    cons: ["Requires water to activate", "Needs re-wetting as it dries", "Less discreet than cooling sprays for office use"],
     bestFor: "Women experiencing frequent hot flashes who want a portable cooling solution for home, gym, or outdoor use",
     editorPick: false, publishDate: TODAY, slug: "mission-enduracool-cooling-towel-review",
   }],
