@@ -60,12 +60,16 @@ try {
     "client/src/pages/Instructions.tsx":
       `export default () => <p>Join 2 sections to get the newsletter. Guidance for people in early menopause.</p>;`,
     "email-templates/promo.md": "Join our community. Read our guide for readers in early peri.",
+    "client/src/pages/Scrape.tsx":
+      `const pattern = /([0-9.]+ out of 5 stars)/;`,
+    "scripts/queue-template.mjs":
+      `const placeholder = { price: "", priceDisplay: "", rating: 0, reviewCount: 0 };\nconst tiers = ["Under $15", "$15–$30", "$100+"];\nconst note = "See price on Amazon";`,
   });
   const pass = runValidator(passDir);
   console.log("Passing fixture:");
   assert(pass.status === 0, `exits 0 (got ${pass.status})`);
   assert(/0 prohibited/.test(pass.stdout), "reports zero prohibited claims");
-  assert(/11 files checked/.test(pass.stdout), "reports files checked");
+  assert(/13 files checked/.test(pass.stdout), "reports files checked");
   if (pass.status !== 0) console.error(pass.stderr);
 
   // Generated sitemap slugs are excluded by path, not by phrase: the same
@@ -101,6 +105,8 @@ try {
     "client/src/pages/Count.tsx": `const t = "Join 10,000 people";`,
     "client/src/pages/Vague.tsx": `const t = "Trusted by a number of people";`,
     "email-templates/digest.md": "The #1 supplement we recommend for sleep disruption.",
+    "scripts/weekly-update.mjs":
+      `const product = {\n  price: 24.97, priceDisplay: "$24.97",\n  rating: 4.3, reviewCount: 14200,\n};\nconst copy = "With 14,200+ Amazon reviews averaging 4.3 stars. At $24.97 it is a staple.";`,
   });
   const fail = runValidator(failDir);
   console.log("Failing fixture:");
@@ -126,6 +132,13 @@ try {
   assert(fail.stderr.includes("Count.tsx:1") && fail.stderr.includes("Join 10,000 people"), "catches Join 10,000 people");
   assert(fail.stderr.includes("Vague.tsx:1") && fail.stderr.includes("Trusted by a number of people"), "catches Trusted by a number of people");
   assert(fail.stderr.includes("digest.md") && fail.stderr.includes("#1 supplement we recommend"), "catches #1 ... recommend");
+  assert(fail.stderr.includes("weekly-update.mjs:2") && fail.stderr.includes("price: 24.97"), "catches hard-coded price field");
+  assert(fail.stderr.includes("priceDisplay: \"$24.97\"") && fail.stderr.includes("hard-coded price display field"), "catches hard-coded priceDisplay field");
+  assert(fail.stderr.includes("rating: 4.3") && fail.stderr.includes("hard-coded star-rating field"), "catches hard-coded rating field");
+  assert(fail.stderr.includes("reviewCount: 14200") && fail.stderr.includes("hard-coded review-count field"), "catches hard-coded reviewCount field");
+  assert(fail.stderr.includes("14,200+ Amazon reviews") && fail.stderr.includes("hard-coded review-count claim"), "catches hard-coded review-count claim");
+  assert(fail.stderr.includes("4.3 stars") && fail.stderr.includes("hard-coded star-rating claim"), "catches hard-coded star-rating claim");
+  assert(fail.stderr.includes("At $24.97") && fail.stderr.includes("hard-coded price claim"), "catches hard-coded price claim");
   if (fail.status !== 1) console.error(fail.stderr);
 
   // Missing scanned folder.
