@@ -12,15 +12,18 @@
  * "Join thousands of women" or "Trusted by millions of readers", "#1 ...
  * recommend" ranking claims, and hard-coded Amazon price, star-rating or
  * review-count values/claims (e.g. `rating: 4.3`, `reviewCount: 14200`,
- * `priceDisplay: "$24.97"`, "4.3 stars", "14,200+ Amazon reviews",
- * "At $24.97"). Empty/zero catalog placeholders (`price: ""`, `rating: 0`,
- * `reviewCount: 0`) and UI price-filter labels are allowed.
+ * `"price": 29.99`, `priceDisplay: "$24.97"`, `|| "$29.99"`,
+ * "4.3 stars", "14,200+ Amazon reviews", "At $24.97"). Empty/zero catalog
+ * placeholders (`price: ""`, `rating: 0`, `reviewCount: 0`) and UI
+ * price-filter labels are allowed.
  *
  * Product catalog data (client/src/lib/products.ts, scripts/site-data.json) and
  * research citation records
  * (client/src/lib/researchArticles.ts, which contain journal names such as
  * "Expert review of clinical pharmacology") are out of scope and skipped, as
  * are generated build artifacts whose slugs come from catalog/research data.
+ * Seeded price history records (client/src/lib/priceHistory.ts) skip only the
+ * price rules; the copy-claim rules still apply to that file.
  *
  * Usage: node scripts/validate-content-claims.mjs [root]
  *
@@ -55,10 +58,11 @@ const PROHIBITED_PATTERNS = [
       /\b(?:join(?:ed)?|trusted\s+by)(?:\s+(?:the|over|more\s+than))?\s+(?:thousands|millions|a\s+number|\d[\d,.]*\+?)(?:\s+of)?\s+(?:women|readers|people)\b/gi,
   },
   { label: "number-one recommendation claim", pattern: /#\s*1\b[^.!?\n]{0,80}?\brecommend\w*/gi },
-  { label: "hard-coded star-rating field", pattern: /\b(?:rating|ratingValue)\s*:\s*[1-5](?:\.\d+)?\b/g },
-  { label: "hard-coded review-count field", pattern: /\b(?:reviewCount|reviewTotal|ratingsCount)\s*:\s*[1-9][\d,]*\b/g },
-  { label: "hard-coded price field", pattern: /\bprice\s*:\s*(?:["']\s*\$)?[1-9]\d*(?:\.\d+)?\b/g },
-  { label: "hard-coded price display field", pattern: /\bpriceDisplay\s*:\s*["']\s*\$?[1-9]\d*(?:\.\d+)?/g },
+  { label: "hard-coded star-rating field", pattern: /["']?\b(?:rating|ratingValue)["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']?\s*[1-5](?:\.\d+)?\b/g },
+  { label: "hard-coded review-count field", pattern: /["']?\b(?:reviewCount|reviewTotal|ratingsCount)["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']?\s*[1-9][\d,]*\b/g },
+  { label: "hard-coded price field", pattern: /["']?\bprice["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?(?:["']\s*\$)?\s*[1-9]\d*(?:\.\d+)?\b/g },
+  { label: "hard-coded price display field", pattern: /["']?\bpriceDisplay["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']\s*\$?\s*[1-9]\d*(?:\.\d+)?/g },
+  { label: "hard-coded price default", pattern: /\|\|\s*["']\s*\$\s*[1-9]\d*(?:\.\d{1,2})?/g },
   { label: "hard-coded star-rating claim", pattern: /(?<!of\s)\b[1-5](?:\.\d)?[-\s]?stars?\b/gi },
   { label: "hard-coded review-count claim", pattern: /\b\d[\d,]*\+?\s+(?:Amazon\s+|customer\s+)?(?:reviews?|ratings?)\b/gi },
   {
@@ -86,13 +90,18 @@ const EXCLUDED = new Set([
   "scripts/validate-content-claims.mjs", // this validator
   "scripts/test-validate-content-claims.mjs", // fixture strings for this validator
   "scripts/test-weekly-update.mjs", // fixture strings for the weekly update test
-  "client/src/lib/priceHistory.ts", // seeded historical price records (catalog price data, not editorial copy)
+]);
+
+// Seeded historical price records (catalog price data, not editorial copy).
+// Only the hard-coded price rules are skipped for this file; copy-claim rules
+// (testing, expert, clinically-proven, etc.) still apply.
+const PRICE_DATA_FILES = new Set([
+  "client/src/lib/priceHistory.ts",
 ]);
 
 // Catalog generator scripts embed existing product copy, like products.ts. They
 // stay subject to the testing/expert rules and skip only the catalog-copy rule.
 const CATALOG_SCRIPTS = new Set([
-  "scripts/weekly-update.mjs",
   "scripts/apply_june29_update.py",
   "scripts/fix_product_fields.py",
 ]);
@@ -131,6 +140,7 @@ function findClaims(relativePath, source) {
     const line = lines[index];
     for (const { label, pattern } of PROHIBITED_PATTERNS) {
       if (label === "clinically-proven claim" && CATALOG_SCRIPTS.has(relativePath)) continue;
+      if (label.startsWith("hard-coded price") && PRICE_DATA_FILES.has(relativePath)) continue;
       if (label.startsWith("hard-coded ") && CATALOG_DATA_SCRIPTS.has(relativePath)) continue;
       pattern.lastIndex = 0;
       let match;

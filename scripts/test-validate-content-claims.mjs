@@ -64,12 +64,14 @@ try {
       `const pattern = /([0-9.]+ out of 5 stars)/;`,
     "scripts/queue-template.mjs":
       `const placeholder = { price: "", priceDisplay: "", rating: 0, reviewCount: 0 };\nconst tiers = ["Under $15", "$15–$30", "$100+"];\nconst note = "See price on Amazon";`,
+    "client/src/lib/priceHistory.ts":
+      `export const priceHistoryData = {\n  B001ET76AI: {\n    asin: "B001ET76AI",\n    currentPrice: 38.0,\n    history: [\n      { date: "2025-01-15", price: 38.0 },\n      { date: "2025-02-01", price: 29.99 },\n    ],\n  },\n};\n// Seeded price history records for display charts.`,
   });
   const pass = runValidator(passDir);
   console.log("Passing fixture:");
   assert(pass.status === 0, `exits 0 (got ${pass.status})`);
   assert(/0 prohibited/.test(pass.stdout), "reports zero prohibited claims");
-  assert(/13 files checked/.test(pass.stdout), "reports files checked");
+  assert(/14 files checked/.test(pass.stdout), "reports files checked");
   if (pass.status !== 0) console.error(pass.stderr);
 
   // Generated sitemap slugs are excluded by path, not by phrase: the same
@@ -107,6 +109,10 @@ try {
     "email-templates/digest.md": "The #1 supplement we recommend for sleep disruption.",
     "scripts/weekly-update.mjs":
       `const product = {\n  price: 24.97, priceDisplay: "$24.97",\n  rating: 4.3, reviewCount: 14200,\n};\nconst copy = "With 14,200+ Amazon reviews averaging 4.3 stars. At $24.97 it is a staple.";`,
+    "client/src/pages/Quoted.tsx":
+      `const product = { "price": 29.99, "priceDisplay": "$29.99", "rating": 4.3, "reviewCount": 5200 };`,
+    "scripts/fallback-defaults.mjs":
+      `const price = aiContent.price || "$29.99";\nconst product = { price: item.price || 29.99, rating: item.rating || 4.2, reviewCount: item.reviewCount || 1000 };`,
   });
   const fail = runValidator(failDir);
   console.log("Failing fixture:");
@@ -139,7 +145,28 @@ try {
   assert(fail.stderr.includes("14,200+ Amazon reviews") && fail.stderr.includes("hard-coded review-count claim"), "catches hard-coded review-count claim");
   assert(fail.stderr.includes("4.3 stars") && fail.stderr.includes("hard-coded star-rating claim"), "catches hard-coded star-rating claim");
   assert(fail.stderr.includes("At $24.97") && fail.stderr.includes("hard-coded price claim"), "catches hard-coded price claim");
+  assert(fail.stderr.includes('"price": 29.99') && fail.stderr.includes("hard-coded price field"), "catches quoted price key");
+  assert(fail.stderr.includes('"priceDisplay": "$29.99"') && fail.stderr.includes("hard-coded price display field"), "catches quoted priceDisplay key");
+  assert(fail.stderr.includes('"rating": 4.3') && fail.stderr.includes("hard-coded star-rating field"), "catches quoted rating key");
+  assert(fail.stderr.includes('"reviewCount": 5200') && fail.stderr.includes("hard-coded review-count field"), "catches quoted reviewCount key");
+  assert(fail.stderr.includes('|| "$29.99"') && fail.stderr.includes("hard-coded price default"), "catches string fallback price default");
+  assert(fail.stderr.includes("price: item.price || 29.99") && fail.stderr.includes("hard-coded price field"), "catches numeric fallback price default");
+  assert(fail.stderr.includes("rating: item.rating || 4.2") && fail.stderr.includes("hard-coded star-rating field"), "catches numeric fallback rating default");
+  assert(fail.stderr.includes("reviewCount: item.reviewCount || 1000") && fail.stderr.includes("hard-coded review-count field"), "catches numeric fallback review-count default");
   if (fail.status !== 1) console.error(fail.stderr);
+
+  // priceHistory.ts skips only the price rules; copy-claim rules still apply.
+  const priceHistoryCopyDir = fixture("price-history-copy", {
+    "client/src/lib/priceHistory.ts":
+      `// Clinically proven savings and expert-tested picks.\nexport const priceHistoryData = { B001ET76AI: { price: 38.0 } };`,
+  });
+  const priceHistoryCopy = runValidator(priceHistoryCopyDir);
+  console.log("priceHistory.ts copy rules:");
+  assert(priceHistoryCopy.status === 1, `exits 1 (got ${priceHistoryCopy.status})`);
+  assert(priceHistoryCopy.stderr.includes("Clinically proven"), "catches copy claim in priceHistory.ts");
+  assert(priceHistoryCopy.stderr.includes("expert-tested"), "catches expert-tested claim in priceHistory.ts");
+  assert(!priceHistoryCopy.stderr.includes("hard-coded price field"), "still skips price rules for priceHistory.ts");
+  if (priceHistoryCopy.status !== 1) console.error(priceHistoryCopy.stderr);
 
   // Missing scanned folder.
   console.log("Missing folder:");
