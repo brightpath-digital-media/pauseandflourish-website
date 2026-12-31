@@ -126,7 +126,7 @@ The good news: this is one of the most well-researched phases of women's health,
 💊 **Estroven Complete Menopause Relief** — Comprehensive multi-symptom support for the transition into post-menopause.
 → Read our full review: https://pauseandflourish.com/review/estroven-complete-menopause-relief
 
-💧 **Replens Long-Lasting Vaginal Moisturizer** — A fragrance-free vaginal moisturizer for dryness at this stage.
+💧 **Replens Long-Lasting Vaginal Moisturizer** — A hormone-free vaginal moisturizer for dryness at this stage.
 → Read our full review: https://pauseandflourish.com/review/replens-long-lasting-vaginal-moisturizer
 
 **Your personalized stage guide:**
@@ -260,7 +260,7 @@ Take our free 8-question Menopause Stage Quiz and get personalized product recom
 🦴 **Citracal Maximum Plus Calcium** — The bone health supplement we recommend most for post-menopausal women.
 → https://pauseandflourish.com/review/citracal-maximum-plus-calcium
 
-💧 **Replens Long-Lasting Vaginal Moisturizer** — A fragrance-free vaginal moisturizer in our intimate health category.
+💧 **Replens Long-Lasting Vaginal Moisturizer** — A hormone-free vaginal moisturizer in our intimate health category.
 → https://pauseandflourish.com/review/replens-long-lasting-vaginal-moisturizer
 
 New reviews every Monday. No spam, ever. Unsubscribe at any time.
