@@ -111,26 +111,24 @@ async function callOpenAI(prompt) {
 }
 
 async function generateProductReview(candidate) {
-  const prompt = `You are a menopause health writer producing a detailed, evidence-based product review for PauseAndFlourish.com — a trusted resource for women navigating menopause and perimenopause. Base every statement on published research and product information; the site does not perform hands-on product testing.
+  const prompt = `You are a menopause health writer producing a detailed, research-based product review for PauseAndFlourish.com — an independent resource for women navigating menopause and perimenopause. Base every statement on published research and product information; the site does not perform hands-on product testing.
 
 Write a review for: "${candidate.name}" by ${candidate.brand} (Amazon ASIN: ${candidate.asin})
 Category: ${candidate.category}
 Target stages: ${candidate.stages.join(", ")}
 
+Do not include or invent prices, dollar amounts, star ratings, review counts, ratings, popularity claims, best-seller or ranking claims, brand-trust claims, claims of clinical proof or validation, or unsupported efficacy statements. Describe ingredients and cited research neutrally, and acknowledge limitations.
+
 Return ONLY a valid JSON object with these exact fields:
 {
-  "shortDescription": "One sentence, 15-20 words, benefit-focused",
-  "fullReview": "3-4 paragraphs, evidence-based, conversational but authoritative. Mention clinical evidence where applicable. Include price context. No markdown.",
+  "shortDescription": "One sentence, 15-20 words, neutral and factual",
+  "fullReview": "3-4 paragraphs, research-based, conversational but neutral. Mention published research where applicable. No prices, ratings, review counts, popularity claims, or efficacy claims. No markdown.",
   "pros": ["pro1", "pro2", "pro3", "pro4"],
   "cons": ["con1", "con2", "con3"],
-  "bestFor": "One sentence describing the ideal user",
-  "price": 29.99,
-  "priceDisplay": "$29.99",
-  "rating": 4.3,
-  "reviewCount": 5200
+  "bestFor": "One sentence describing the ideal user"
 }
 
-Be accurate, helpful, and honest. Acknowledge limitations. Focus on menopause-specific benefits.`;
+Be accurate, helpful, and honest. Acknowledge limitations. Focus on menopause-specific ingredients and published research.`;
 
   const raw = await callOpenAI(prompt);
   // Extract JSON from the response
@@ -141,6 +139,8 @@ Be accurate, helpful, and honest. Acknowledge limitations. Focus on menopause-sp
 
 async function generateComparisonContent(candidate, product1Name, product2Name) {
   const prompt = `You are a menopause health writer producing a research-based head-to-head product comparison for PauseAndFlourish.com. Base every statement on published research and product information; the site does not perform hands-on product testing.
+
+Do not include or invent prices, dollar amounts, star ratings, review counts, popularity claims, best-seller or ranking claims, brand-trust claims, claims of clinical proof or validation, or unsupported efficacy statements. Describe ingredients and cited research neutrally, and acknowledge limitations.
 
 Compare: "${product1Name}" vs "${product2Name}"
 Category: ${candidate.category}
@@ -199,10 +199,13 @@ export async function generateWeeklyContent(weekNumber) {
         name: candidate.name,
         brand: candidate.brand,
         asin: candidate.asin,
-        price: aiContent.price || 29.99,
-        priceDisplay: aiContent.priceDisplay || "$29.99",
-        rating: aiContent.rating || 4.2,
-        reviewCount: aiContent.reviewCount || 1000,
+        // Price, rating and review count are not hard-coded here. Leave them empty so
+        // the UI falls back to "See price on Amazon" and the product is not treated as
+        // having a verified Amazon rating or review count.
+        price: "",
+        rating: 0,
+        reviewCount: 0,
+        priceDisplay: "",
         category: candidate.category,
         categorySlug: candidate.categorySlug,
         imageUrl: `https://m.media-amazon.com/images/I/placeholder.jpg`,
