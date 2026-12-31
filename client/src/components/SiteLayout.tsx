@@ -245,7 +245,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 PauseAndFlourish
               </span>
               <p className="font-body text-sm mt-3 leading-relaxed" style={{ color: "var(--pf-on-ink-muted)" }}>
-                Expert menopause and perimenopause product reviews for women navigating the transition. We research the evidence so you can make confident decisions.
+                Research-based menopause and perimenopause product reviews for women navigating the transition. We research the evidence so you can make confident decisions.
               </p>
               <p className="font-body text-xs mt-4" style={{ color: "var(--pf-on-ink-soft)" }}>
                 PauseAndFlourish is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.

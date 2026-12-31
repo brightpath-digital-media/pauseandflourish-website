@@ -111,7 +111,7 @@ export default function AllReviews() {
     updateDocumentMeta({
       title: "All Menopause Product Reviews | PauseAndFlourish",
       description:
-        "Browse all expert menopause product reviews across supplements, cooling solutions, sleep aids, skincare, and more. Filter by stage, category, and price.",
+        "Browse all research-based menopause product reviews across supplements, cooling solutions, sleep aids, skincare, and more. Filter by stage, category, and price.",
       canonical: "https://pauseandflourish.com/reviews",
     });
   }, []);
@@ -212,7 +212,7 @@ export default function AllReviews() {
             className="font-label font-semibold text-xs mb-2"
             style={{ color: "var(--pf-accent)", letterSpacing: "0.12em", textTransform: "uppercase" }}
           >
-            Expert Tested
+            Research-Based Reviews
           </p>
           <h1
             className="font-display font-bold"

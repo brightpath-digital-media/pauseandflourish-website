@@ -42,7 +42,7 @@ export default function CategoryPage() {
     if (category) {
       updateDocumentMeta({
         title: `${category.name} Reviews | PauseAndFlourish`,
-        description: `${category.description} Read our expert reviews and comparisons.`,
+        description: `${category.description} Read our research-based reviews and comparisons.`,
         canonical: `https://pauseandflourish.com/category/${slug}`,
       });
       const breadcrumbSchema = buildBreadcrumbSchema([

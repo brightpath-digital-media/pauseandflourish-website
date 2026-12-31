@@ -114,7 +114,7 @@ export default function ProductReview() {
     if (product) {
       updateDocumentMeta({
         title: `${product.name} Review | PauseAndFlourish`,
-        description: `Expert review of ${product.name} by ${product.brand}. ${product.shortDescription}`,
+        description: `Research-based review of ${product.name} by ${product.brand}. ${product.shortDescription}`,
         keywords: `${product.name} review, ${product.brand}, ${product.category}`,
         canonical: `https://pauseandflourish.com/review/${product.slug}`,
         ogImage: getRenderableProductImage(product) || "https://pauseandflourish.com/og-image.jpg",
