@@ -50,6 +50,7 @@ try {
       `export const citation = "Expert review of clinical pharmacology. 2025.";`,
     "client/index.html":
       `<meta name="description" content="Research-based menopause product reviews" />`,
+    "scripts/static-bodies.json": `{"a":"Expert review of clinical pharmacology","b":"not separately hands-on tested"}`,
     "client/public/robots.txt": "User-agent: *\nAllow: /",
     "email-templates/welcome-emails.md": "New research-based reviews every Monday.",
     "scripts/prerender.mjs": "const d = `Research-based review of ${name}.`;",
