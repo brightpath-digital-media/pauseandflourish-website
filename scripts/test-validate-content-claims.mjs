@@ -59,7 +59,7 @@ try {
   console.log("Passing fixture:");
   assert(pass.status === 0, `exits 0 (got ${pass.status})`);
   assert(/0 prohibited/.test(pass.stdout), "reports zero prohibited claims");
-  assert(/7 files checked/.test(pass.stdout), "reports files checked");
+  assert(/8 files checked/.test(pass.stdout), "reports files checked");
   if (pass.status !== 0) console.error(pass.stderr);
 
   // Failing fixture: each prohibited phrase family is caught with file path.
