@@ -7,8 +7,10 @@
  * research-based. This validator scans the source copy, static HTML/meta,
  * email templates and build scripts for phrases such as "Expert Tested",
  * "we tested", "hands-on tested", "Tested & recommended", "Expert reviews" or
- * "Expert picks", "clinically proven", "#1 rated", "top-rated", and
- * "verified purchase" / "verified purchasers".
+ * "Expert picks", "clinically proven", "#1 rated", "top-rated",
+ * "verified purchase" / "verified purchasers", audience-size claims such as
+ * "Join thousands of women" or "Trusted by millions of readers", and "#1 ...
+ * recommend" ranking claims.
  *
  * Product catalog data (client/src/lib/products.ts, scripts/site-data.json) and
  * research citation records
@@ -43,6 +45,12 @@ const PROHIBITED_PATTERNS = [
   { label: "number-one-rated claim", pattern: /#\s*1[-\s]?rated\b/gi },
   { label: "top-rated claim", pattern: /\btop[-\s]?rated\b/gi },
   { label: "verified-purchase claim", pattern: /\bverified[\s-]+(?:amazon[\s-]+)?purchas(?:e|es|er|ers)\b/gi },
+  {
+    label: "audience-size claim",
+    pattern:
+      /\b(?:join(?:ed)?|trusted\s+by)(?:\s+(?:the|over|more\s+than))?\s+(?:thousands|millions|a\s+number|\d[\d,.]*\+?)(?:\s+of)?\s+(?:women|readers|people)\b/gi,
+  },
+  { label: "number-one recommendation claim", pattern: /#\s*1\b[^.!?\n]{0,80}?\brecommend\w*/gi },
 ];
 
 const TARGETS = [
@@ -142,7 +150,7 @@ if (findings.length > 0) {
     );
   }
   console.error(
-    "Reviews are research-based. Do not use testing, expert, clinically-proven, ranking, or verified-purchase claims.",
+    "Reviews are research-based. Do not use testing, expert, clinically-proven, ranking, audience-size, or verified-purchase claims.",
   );
   process.exit(1);
 }

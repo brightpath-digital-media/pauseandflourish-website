@@ -31,7 +31,7 @@ Here's the truth: what you're experiencing is real, and you're not alone.
 🌿 **Remifemin Menopause Supplement** — The gold standard for early hormonal fluctuations. Black cohosh has 50+ years of clinical research behind it.
 → Read our full review: https://pauseandflourish.com/review/remifemin-menopause-supplement
 
-💊 **Nature Made Magnesium Glycinate** — The #1 supplement we recommend for sleep disruption and mood stability in early peri.
+💊 **Nature Made Magnesium Glycinate** — We recommend this supplement for sleep disruption and mood stability in early peri.
 → Read our full review: https://pauseandflourish.com/review/nature-made-magnesium-glycinate
 
 🧴 **Replens Long-Lasting Vaginal Moisturizer** — Even in early peri, proactive moisture support makes a significant difference.
