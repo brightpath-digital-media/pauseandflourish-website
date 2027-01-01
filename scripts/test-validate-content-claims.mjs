@@ -113,6 +113,8 @@ try {
       `const product = { "price": 29.99, "priceDisplay": "$29.99", "rating": 4.3, "reviewCount": 5200 };`,
     "scripts/fallback-defaults.mjs":
       `const price = aiContent.price || "$29.99";\nconst product = { price: item.price || 29.99, rating: item.rating || 4.2, reviewCount: item.reviewCount || 1000 };`,
+    "scripts/nullish-defaults.mjs":
+      `const price = aiContent.price ?? "$29.99";\nconst product = { price: item.price ?? 29.99, priceDisplay: item.priceDisplay ?? "$29.99", rating: item.rating ?? 4.2, reviewCount: item.reviewCount ?? 1000 };`,
   });
   const fail = runValidator(failDir);
   console.log("Failing fixture:");
@@ -153,6 +155,11 @@ try {
   assert(fail.stderr.includes("price: item.price || 29.99") && fail.stderr.includes("hard-coded price field"), "catches numeric fallback price default");
   assert(fail.stderr.includes("rating: item.rating || 4.2") && fail.stderr.includes("hard-coded star-rating field"), "catches numeric fallback rating default");
   assert(fail.stderr.includes("reviewCount: item.reviewCount || 1000") && fail.stderr.includes("hard-coded review-count field"), "catches numeric fallback review-count default");
+  assert(fail.stderr.includes('?? "$29.99"') && fail.stderr.includes("hard-coded price default"), "catches nullish string fallback price default");
+  assert(fail.stderr.includes("price: item.price ?? 29.99") && fail.stderr.includes("hard-coded price field"), "catches numeric nullish fallback price default");
+  assert(fail.stderr.includes('priceDisplay: item.priceDisplay ?? "$29.99"') && fail.stderr.includes("hard-coded price display field"), "catches nullish fallback priceDisplay default");
+  assert(fail.stderr.includes("rating: item.rating ?? 4.2") && fail.stderr.includes("hard-coded star-rating field"), "catches numeric nullish fallback rating default");
+  assert(fail.stderr.includes("reviewCount: item.reviewCount ?? 1000") && fail.stderr.includes("hard-coded review-count field"), "catches numeric nullish fallback review-count default");
   if (fail.status !== 1) console.error(fail.stderr);
 
   // priceHistory.ts skips only the price rules; copy-claim rules still apply.
