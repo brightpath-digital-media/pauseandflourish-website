@@ -20,7 +20,11 @@
  * It also scans the BUILT output under dist/public (or the root itself when it
  * is a built directory) for the clinical efficacy phrases "clinically proven"
  * and "clinically tested", ignoring journal citation titles on research pages
- * and known research citation records.
+ * and known research citation titles. Research article takeaways are scanned
+ * like any other site copy.
+ *
+ * Pass --require-built (used after scripts/prerender.mjs in the Netlify build)
+ * to fail when dist/public is missing or contains no built files.
  *
  * Product catalog data (client/src/lib/products.ts, scripts/site-data.json) and
  * research citation records
@@ -31,7 +35,7 @@
  * (client/src/lib/priceHistory.ts) skip only the price rules; the copy-claim
  * rules still apply to that file.
  *
- * Usage: node scripts/validate-content-claims.mjs [root]
+ * Usage: node scripts/validate-content-claims.mjs [--require-built] [root]
  *
  * Wired into the build through package.json "build" (which runs inside the
  * netlify.toml build command), alongside validate-rendered-amazon-anchors.mjs.
@@ -48,7 +52,9 @@ import {
 } from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(process.argv[2] || join(__dirname, ".."));
+const ARGS = process.argv.slice(2);
+const REQUIRE_BUILT = ARGS.includes("--require-built");
+const ROOT = resolve(ARGS.find((arg) => !arg.startsWith("--")) || join(__dirname, ".."));
 
 const TARGETS = [
   { path: "client/src", extensions: [".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".json"] },
@@ -122,7 +128,7 @@ function loadKnownResearchCitations(root) {
   const tsPath = join(root, "client", "src", "lib", "researchArticles.ts");
   if (existsSync(tsPath)) {
     const source = readFileSync(tsPath, "utf8");
-    for (const key of ["headline", "citation", "takeaway"]) {
+    for (const key of ["headline", "citation"]) {
       const re = new RegExp(
         `["']?${key}["']?\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|\`(?:[^\`\\\\]|\\\\.)*\`)`,
         "g",
@@ -140,7 +146,6 @@ function loadKnownResearchCitations(root) {
       for (const article of Array.isArray(data.researchArticles) ? data.researchArticles : []) {
         add(article?.headline);
         add(article?.citation);
-        add(article?.takeaway);
       }
     } catch {
       // Ignore unparseable data; source files are still scanned.
@@ -169,13 +174,20 @@ for (const file of uniqueFiles) {
 }
 
 // Scan the built output when it exists. A root passed directly as a built
-// directory (containing index.html) is scanned too.
+// directory (containing index.html) is scanned too. With --require-built the
+// built directory must exist and contain files so the build fails closed.
 const builtDirs = [];
 const distPublic = join(ROOT, "dist", "public");
-if (existsSync(distPublic) && statSync(distPublic).isDirectory()) {
+const hasDistPublic = existsSync(distPublic) && statSync(distPublic).isDirectory();
+if (hasDistPublic) {
   builtDirs.push(distPublic);
-} else if (existsSync(join(ROOT, "index.html")) && statSync(join(ROOT, "index.html")).isFile()) {
+} else if (!REQUIRE_BUILT && existsSync(join(ROOT, "index.html")) && statSync(join(ROOT, "index.html")).isFile()) {
   builtDirs.push(ROOT);
+}
+
+if (REQUIRE_BUILT && !hasDistPublic) {
+  console.error(`Content claims check failed: built output directory not found: ${distPublic}`);
+  process.exit(1);
 }
 
 const builtFiles = [];
@@ -183,6 +195,10 @@ for (const builtDir of builtDirs) {
   collectFiles(builtDir, BUILT_EXTENSIONS, builtFiles);
 }
 const uniqueBuiltFiles = [...new Set(builtFiles)].sort();
+if (REQUIRE_BUILT && uniqueBuiltFiles.length === 0) {
+  console.error(`Content claims check failed: no built files found in ${distPublic}`);
+  process.exit(1);
+}
 if (uniqueBuiltFiles.length > 0) {
   const knownCitations = loadKnownResearchCitations(ROOT);
   for (const file of uniqueBuiltFiles) {
