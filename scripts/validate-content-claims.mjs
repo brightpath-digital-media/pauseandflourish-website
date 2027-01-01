@@ -7,23 +7,29 @@
  * research-based. This validator scans the source copy, static HTML/meta,
  * email templates and build scripts for phrases such as "Expert Tested",
  * "we tested", "hands-on tested", "Tested & recommended", "Expert reviews" or
- * "Expert picks", "clinically proven", "#1 rated", "top-rated",
- * "verified purchase" / "verified purchasers", audience-size claims such as
- * "Join thousands of women" or "Trusted by millions of readers", "#1 ...
- * recommend" ranking claims, and hard-coded Amazon price, star-rating or
- * review-count values/claims (e.g. `rating: 4.3`, `reviewCount: 14200`,
- * `"price": 29.99`, `priceDisplay: "$24.97"`, `|| "$29.99"`,
+ * "Expert picks", "clinically proven", "clinically tested", "#1 rated",
+ * "top-rated", "verified purchase" / "verified purchasers", audience-size
+ * claims such as "Join thousands of women" or "Trusted by millions of readers",
+ * "#1 ... recommend" ranking claims, and hard-coded Amazon price, star-rating
+ * or review-count values/claims (e.g. `rating: 4.3`, `reviewCount: 14200`,
+ * `"price": 29.99`, `priceDisplay: "$24.97"`, `|| "$29.99"`, `?? "$29.99"`,
  * "4.3 stars", "14,200+ Amazon reviews", "At $24.97"). Empty/zero catalog
  * placeholders (`price: ""`, `rating: 0`, `reviewCount: 0`) and UI
  * price-filter labels are allowed.
  *
+ * It also scans the BUILT output under dist/public (or the root itself when it
+ * is a built directory) for the clinical efficacy phrases "clinically proven"
+ * and "clinically tested", ignoring journal citation titles on research pages
+ * and known research citation records.
+ *
  * Product catalog data (client/src/lib/products.ts, scripts/site-data.json) and
  * research citation records
  * (client/src/lib/researchArticles.ts, which contain journal names such as
- * "Expert review of clinical pharmacology") are out of scope and skipped, as
- * are generated build artifacts whose slugs come from catalog/research data.
- * Seeded price history records (client/src/lib/priceHistory.ts) skip only the
- * price rules; the copy-claim rules still apply to that file.
+ * "Expert review of clinical pharmacology") are out of scope of the source
+ * scan and skipped, as are generated build artifacts whose slugs come from
+ * catalog/research data. Seeded price history records
+ * (client/src/lib/priceHistory.ts) skip only the price rules; the copy-claim
+ * rules still apply to that file.
  *
  * Usage: node scripts/validate-content-claims.mjs [root]
  *
@@ -33,44 +39,16 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { dirname, extname, join, relative, resolve, sep } from "path";
 import { fileURLToPath } from "url";
+import {
+  findBuiltClaims,
+  findClaims,
+  PRICE_DATA_FILES,
+  CATALOG_SCRIPTS,
+  CATALOG_DATA_SCRIPTS,
+} from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(process.argv[2] || join(__dirname, ".."));
-
-const PROHIBITED_PATTERNS = [
-  { label: "expert-tested claim", pattern: /\bexpert[-\s]?tested\b/gi },
-  { label: "we-tested claim", pattern: /\bwe(?:['’]ve|\s+have)?(?:\s+personally)?\s+tested\b/gi },
-  { label: "hands-on testing claim", pattern: /\bhands[-\s]?on[-\s]?(?:test(?:ed|ing)?|review(?:ed)?|evaluation)\b/gi },
-  { label: "tested-and-recommended claim", pattern: /\btested\s*(?:&|and|,)\s*(?:recommended|researched)\b/gi },
-  { label: "expert review/pick claim", pattern: /\bexpert[-\s]?(?:reviewed|reviews?|picks?|recommendations?|picked|approved|curated|vetted)\b/gi },
-  { label: "expert menopause/evidence claim", pattern: /\bexpert\s+(?:head-to-head\s+)?(?:menopause|perimenopause|product|evidence-based)\b/gi },
-  { label: "expert, evidence-based claim", pattern: /\bexpert,\s*evidence-based\b/gi },
-  { label: "tested-by-our-team claim", pattern: /\btested\s+by\s+(?:our|the)\s+(?:team|editors?|experts?|staff|testers?)\b/gi },
-  { label: "our-testers claim", pattern: /\b(?:our|the)\s+(?:testers?|testing\s+team)\b/gi },
-  { label: "in-house testing claim", pattern: /\bin[-\s]?house\s+(?:test(?:ed|ing)?|review(?:ed)?)\b/gi },
-  { label: "clinically-proven claim", pattern: /\bclinically[-\s]+proven\b/gi },
-  { label: "number-one-rated claim", pattern: /#\s*1[-\s]?rated\b/gi },
-  { label: "top-rated claim", pattern: /\btop[-\s]?rated\b/gi },
-  { label: "verified-purchase claim", pattern: /\bverified[\s-]+(?:amazon[\s-]+)?purchas(?:e|es|er|ers)\b/gi },
-  {
-    label: "audience-size claim",
-    pattern:
-      /\b(?:join(?:ed)?|trusted\s+by)(?:\s+(?:the|over|more\s+than))?\s+(?:thousands|millions|a\s+number|\d[\d,.]*\+?)(?:\s+of)?\s+(?:women|readers|people)\b/gi,
-  },
-  { label: "number-one recommendation claim", pattern: /#\s*1\b[^.!?\n]{0,80}?\brecommend\w*/gi },
-  { label: "hard-coded star-rating field", pattern: /["']?\b(?:rating|ratingValue)["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']?\s*[1-5](?:\.\d+)?\b/g },
-  { label: "hard-coded review-count field", pattern: /["']?\b(?:reviewCount|reviewTotal|ratingsCount)["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']?\s*[1-9][\d,]*\b/g },
-  { label: "hard-coded price field", pattern: /["']?\bprice["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?(?:["']\s*\$)?\s*[1-9]\d*(?:\.\d+)?\b/g },
-  { label: "hard-coded price display field", pattern: /["']?\bpriceDisplay["']?\s*:\s*(?:[^,;\n{}]*?\|\|\s*)?["']\s*\$?\s*[1-9]\d*(?:\.\d+)?/g },
-  { label: "hard-coded price default", pattern: /\|\|\s*["']\s*\$\s*[1-9]\d*(?:\.\d{1,2})?/g },
-  { label: "hard-coded star-rating claim", pattern: /(?<!of\s)\b[1-5](?:\.\d)?[-\s]?stars?\b/gi },
-  { label: "hard-coded review-count claim", pattern: /\b\d[\d,]*\+?\s+(?:Amazon\s+|customer\s+)?(?:reviews?|ratings?)\b/gi },
-  {
-    label: "hard-coded price claim",
-    pattern:
-      /(?:\bat|\bpriced?\s+at|\bcosts?\b|\bfor|\binvestment(?:\s+of)?)\s+\$[1-9]\d*(?:\.\d{2})?\b|\$[1-9]\d*(?:\.\d{2})?\s+(?:investment|price|per\b|each\b)/gi,
-  },
-];
 
 const TARGETS = [
   { path: "client/src", extensions: [".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".json"] },
@@ -80,6 +58,8 @@ const TARGETS = [
   { path: "scripts", extensions: [".mjs", ".js", ".ts", ".tsx", ".md", ".json", ".py"] },
 ];
 
+const BUILT_EXTENSIONS = [".html", ".htm", ".txt", ".xml", ".json"];
+
 // Paths are relative to ROOT. Keep this list small and explain every entry.
 const EXCLUDED = new Set([
   "client/src/lib/products.ts", // product catalog data (Do not edit via this gate)
@@ -88,34 +68,16 @@ const EXCLUDED = new Set([
   "scripts/site-data.json", // exported product catalog mirror
   "scripts/static-bodies.json", // generated by the Netlify build from client/src and product data; holds journal titles and "not hands-on tested" notes
   "scripts/validate-content-claims.mjs", // this validator
+  "scripts/content-claims.mjs", // shared prohibited-claims patterns
   "scripts/test-validate-content-claims.mjs", // fixture strings for this validator
   "scripts/test-weekly-update.mjs", // fixture strings for the weekly update test
+  "scripts/test-generate-weekly-content.mjs", // fixture strings for the generator claims test
 ]);
 
-// Seeded historical price records (catalog price data, not editorial copy).
-// Only the hard-coded price rules are skipped for this file; copy-claim rules
-// (testing, expert, clinically-proven, etc.) still apply.
-const PRICE_DATA_FILES = new Set([
-  "client/src/lib/priceHistory.ts",
-]);
-
-// Catalog generator scripts embed existing product copy, like products.ts. They
-// stay subject to the testing/expert rules and skip only the catalog-copy rule.
-const CATALOG_SCRIPTS = new Set([
-  "scripts/apply_june29_update.py",
-  "scripts/fix_product_fields.py",
-]);
-
-// One-off patch scripts that only inject catalog records into products.ts.
-// They stay subject to the copy rules, but skip the hard-coded price/rating/
-// review-count rules for the same reason products.ts itself is excluded.
-const CATALOG_DATA_SCRIPTS = new Set([
-  "scripts/apply_june29_final.py",
-  "scripts/apply_june29_update.py",
-  "scripts/apply_june29_update_pt2.py",
-  "scripts/apply_weekly_catalog_update.py",
-  "scripts/fix_product_fields.py",
-]);
+// Keep imports referenced for documentation of shared exemptions.
+void PRICE_DATA_FILES;
+void CATALOG_SCRIPTS;
+void CATALOG_DATA_SCRIPTS;
 
 const toPosix = (value) => value.split(sep).join("/");
 
@@ -128,35 +90,63 @@ function collectFiles(absPath, extensions, out) {
   }
   if (!stats.isDirectory()) return;
   for (const entry of readdirSync(absPath, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === "dist" || entry.name === ".git") continue;
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    if (entry.name === "dist" && !absPath.endsWith(`${sep}dist${sep}public`)) continue;
     collectFiles(join(absPath, entry.name), extensions, out);
   }
 }
 
-function findClaims(relativePath, source) {
-  const findings = [];
-  const lines = source.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    for (const { label, pattern } of PROHIBITED_PATTERNS) {
-      if (label === "clinically-proven claim" && CATALOG_SCRIPTS.has(relativePath)) continue;
-      if (label.startsWith("hard-coded price") && PRICE_DATA_FILES.has(relativePath)) continue;
-      if (label.startsWith("hard-coded ") && CATALOG_DATA_SCRIPTS.has(relativePath)) continue;
-      pattern.lastIndex = 0;
+function decodeStringLiteral(literal) {
+  const quote = literal[0];
+  if (quote === '"') {
+    try {
+      return JSON.parse(literal);
+    } catch {
+      return literal.slice(1, -1);
+    }
+  }
+  const body = literal.slice(1, -1);
+  return body
+    .replace(/\\(['"`\\])/g, "$1")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r")
+    .replace(/\\t/g, "\t")
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+function loadKnownResearchCitations(root) {
+  const values = [];
+  const add = (value) => {
+    if (typeof value === "string" && value.trim()) values.push(value.trim());
+  };
+  const tsPath = join(root, "client", "src", "lib", "researchArticles.ts");
+  if (existsSync(tsPath)) {
+    const source = readFileSync(tsPath, "utf8");
+    for (const key of ["headline", "citation", "takeaway"]) {
+      const re = new RegExp(
+        `["']?${key}["']?\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|\`(?:[^\`\\\\]|\\\\.)*\`)`,
+        "g",
+      );
       let match;
-      while ((match = pattern.exec(line)) !== null) {
-        findings.push({
-          file: relativePath,
-          line: index + 1,
-          column: match.index + 1,
-          phrase: match[0],
-          label,
-        });
-        if (match[0].length === 0) pattern.lastIndex += 1;
+      while ((match = re.exec(source)) !== null) {
+        add(decodeStringLiteral(match[1]));
       }
     }
   }
-  return findings;
+  const dataPath = join(root, "scripts", "site-data.json");
+  if (existsSync(dataPath)) {
+    try {
+      const data = JSON.parse(readFileSync(dataPath, "utf8"));
+      for (const article of Array.isArray(data.researchArticles) ? data.researchArticles : []) {
+        add(article?.headline);
+        add(article?.citation);
+        add(article?.takeaway);
+      }
+    } catch {
+      // Ignore unparseable data; source files are still scanned.
+    }
+  }
+  return [...new Set(values)];
 }
 
 if (!existsSync(ROOT) || !statSync(ROOT).isDirectory()) {
@@ -178,6 +168,30 @@ for (const file of uniqueFiles) {
   findings.push(...findClaims(relativePath, source));
 }
 
+// Scan the built output when it exists. A root passed directly as a built
+// directory (containing index.html) is scanned too.
+const builtDirs = [];
+const distPublic = join(ROOT, "dist", "public");
+if (existsSync(distPublic) && statSync(distPublic).isDirectory()) {
+  builtDirs.push(distPublic);
+} else if (existsSync(join(ROOT, "index.html")) && statSync(join(ROOT, "index.html")).isFile()) {
+  builtDirs.push(ROOT);
+}
+
+const builtFiles = [];
+for (const builtDir of builtDirs) {
+  collectFiles(builtDir, BUILT_EXTENSIONS, builtFiles);
+}
+const uniqueBuiltFiles = [...new Set(builtFiles)].sort();
+if (uniqueBuiltFiles.length > 0) {
+  const knownCitations = loadKnownResearchCitations(ROOT);
+  for (const file of uniqueBuiltFiles) {
+    const relativePath = toPosix(relative(ROOT, file));
+    const source = readFileSync(file, "utf8");
+    findings.push(...findBuiltClaims(relativePath, source, knownCitations));
+  }
+}
+
 if (findings.length > 0) {
   const offendingFiles = new Set(findings.map((finding) => finding.file));
   console.error(
@@ -189,11 +203,13 @@ if (findings.length > 0) {
     );
   }
   console.error(
-    "Reviews are research-based. Do not use testing, expert, clinically-proven, ranking, audience-size, verified-purchase, or hard-coded price/rating/review-count claims.",
+    "Reviews are research-based. Do not use testing, expert, clinically-proven, clinically-tested, ranking, audience-size, verified-purchase, or hard-coded price/rating/review-count claims.",
   );
   process.exit(1);
 }
 
+const builtSummary =
+  uniqueBuiltFiles.length > 0 ? `, ${uniqueBuiltFiles.length} built files checked` : "";
 console.log(
-  `Content claims check passed: ${uniqueFiles.length} files checked, 0 prohibited claims.`,
+  `Content claims check passed: ${uniqueFiles.length} files checked${builtSummary}, 0 prohibited claims.`,
 );

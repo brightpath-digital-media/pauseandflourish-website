@@ -174,7 +174,7 @@ comparisons_to_add = [
         "winner": "remifemin-menopause",
         "winnerId": "remifemin-menopause",
         "winnerReason": "Remifemin wins for its unparalleled clinical validation. Its standardized black cohosh extract has been studied for decades, ensuring consistent dosing and efficacy. Nature's Craft is a good budget alternative but relies on a proprietary blend.",
-        "summary": "Remifemin is the superior choice for women who want a clinically proven, targeted approach to hot flashes and mood swings with guaranteed potency. Nature's Craft is the better choice for women on a tight budget who want to try a wider variety of herbs (like Dong Quai and Vitex) at once.",
+        "summary": "Remifemin is the better choice for women who want a targeted approach to hot flashes and mood swings. Nature's Craft is the better choice for women on a tight budget who want to try a wider variety of herbs (like Dong Quai and Vitex) at once.",
         "verdict": "Remifemin wins for clinical evidence, standardization, and reliability. Nature's Craft wins for budget shoppers wanting a multi-herb approach.",
         "publishDate": "2026-06-29"
     }

@@ -1380,7 +1380,7 @@ export const allProducts: Product[] = [
       bestFor: "Women seeking a convenient, single-pill daily joint support supplement",
       tags: ["joint health", "collagen", "type II collagen", "hyaluronic acid", "boron", "menopause joint pain"],
       shortDescription: "A tiny, once-daily joint support pill featuring Type II Collagen, Boron, and Hyaluronic Acid to ease menopause-related joint discomfort.",
-      fullReview: "Joint pain and stiffness are frequently under-discussed symptoms of the menopause transition. As estrogen levels decline, the body's natural production of collagen decreases, and joint tissues can lose elasticity and lubrication. Move Free Ultra Triple Action is designed to address this specific type of structural discomfort.\n\nThe standout feature of this supplement is its convenience. Traditional joint supplements often require taking two or three large glucosamine/chondroitin horse pills daily. Move Free Ultra condenses its active ingredients into one tiny, easy-to-swallow tablet. The formula centers on Undenatured Type II Collagen, which works differently than the Type I & III collagen powders often used for skin health. Type II collagen is specifically preserved to interact with the immune system in the gut, helping to reduce joint inflammation and preserve existing cartilage.\n\nThe addition of Hyaluronic Acid supports synovial fluid for better joint lubrication, while Boron is a crucial trace mineral that supports bone health and helps the body metabolize Vitamin D and calcium. With over 9,700 reviews and a 4.6-star rating, this clinically-proven formula is highly validated by consumers. For menopausal women noticing new aches in their knees, hips, or hands, this targeted collagen formula offers a highly effective, low-hassle intervention.",
+      fullReview: "Joint pain and stiffness are frequently under-discussed symptoms of the menopause transition. As estrogen levels decline, the body's natural production of collagen decreases, and joint tissues can lose elasticity and lubrication. Move Free Ultra Triple Action is designed to address this specific type of structural discomfort.\n\nThe standout feature of this supplement is its convenience. Traditional joint supplements often require taking two or three large glucosamine/chondroitin horse pills daily. Move Free Ultra condenses its active ingredients into one tiny, easy-to-swallow tablet. The formula centers on Undenatured Type II Collagen, which works differently than the Type I & III collagen powders often used for skin health. Type II collagen is specifically preserved to interact with the immune system in the gut, helping to reduce joint inflammation and preserve existing cartilage.\n\nThe addition of Hyaluronic Acid supports synovial fluid for better joint lubrication, while Boron is a crucial trace mineral that supports bone health and helps the body metabolize Vitamin D and calcium. For menopausal women noticing new aches in their knees, hips, or hands, this targeted collagen formula is designed as a low-hassle daily option.",
       priceDisplay: "$29.80",
       publishDate: "2026-08-03",
       authorId: "diane-kessler"
@@ -3380,9 +3380,9 @@ export const comparisons: Comparison[] = [
     categorySlug: 'multi-symptom-supplements',
     productIds: ['new-chapter-estrotone-menopause', 'estroven-complete'],
     winner: 'estroven-complete',
-    winnerReason: 'Clinically proven single ingredient with faster onset of relief.',
-    summary: 'Both supplements offer excellent hormone-free relief for menopause symptoms, but they take entirely different approaches. New Chapter Estrotone relies on a traditional blend of multiple herbs including Black Cohosh and Evening Primrose Oil. Estroven Complete uses a single, clinically proven ingredient: Rhapontic Rhubarb Extract (ERr 731).',
-    verdict: 'If you prefer a comprehensive herbal approach with whole-food ingredients, New Chapter Estrotone is excellent. However, Estroven Complete takes the win for its clinically proven ability to provide faster relief (often within 28 days) for a wider range of symptoms using a single, highly effective plant extract.',
+    winnerReason: 'Single-ingredient formula.',
+    summary: 'Both supplements offer excellent hormone-free relief for menopause symptoms, but they take entirely different approaches. New Chapter Estrotone relies on a traditional blend of multiple herbs including Black Cohosh and Evening Primrose Oil. Estroven Complete uses a single ingredient: Rhapontic Rhubarb Extract (ERr 731).',
+    verdict: 'If you prefer a comprehensive herbal approach with whole-food ingredients, New Chapter Estrotone is excellent. However, Estroven Complete takes the win for its single-ingredient approach using Rhapontic Rhubarb Extract (ERr 731).',
     publishDate: '2026-06-29'
   },
   {
@@ -3622,7 +3622,7 @@ export const comparisons: Comparison[] = [
     id: "neuriva-plus-vs-alpha-gpc-brain-fog",
     slug: "neuriva-plus-vs-alpha-gpc-brain-fog-menopause",
     title: "NEURIVA Plus vs. Alpha GPC for Menopause Brain Fog",
-    subtitle: "Clinically tested nootropic blend vs. targeted choline precursor",
+    subtitle: "Nootropic blend vs. targeted choline precursor",
     category: "Cognitive & Energy Support",
     categorySlug: "cognitive-energy-support",
     productIds: ["neuriva-plus-brain-supplement", "alpha-gpc-cognitive"],
