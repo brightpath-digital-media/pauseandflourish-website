@@ -168,6 +168,36 @@ try {
   assert(!priceHistoryCopy.stderr.includes("hard-coded price field"), "still skips price rules for priceHistory.ts");
   if (priceHistoryCopy.status !== 1) console.error(priceHistoryCopy.stderr);
 
+  // Built output (dist/public) is scanned for clinical efficacy claims.
+  console.log("Built output:");
+  const builtPassDir = fixture("built-pass", {
+    "dist/public/index.html":
+      `<!doctype html><html><body><h1>Research-based menopause reviews</h1></body></html>`,
+  });
+  const builtPass = runValidator(builtPassDir);
+  assert(builtPass.status === 0, `clean built output exits 0 (got ${builtPass.status})`);
+  assert(/1 built files checked/.test(builtPass.stdout), "reports built files checked");
+  if (builtPass.status !== 0) console.error(builtPass.stderr);
+
+  const builtOldDir = fixture("built-old", {
+    "dist/public/index.html":
+      `<!doctype html><html><body><p>This is clinically\nproven relief.</p></body></html>`,
+  });
+  const builtOld = runValidator(builtOldDir);
+  assert(builtOld.status === 1, `old built wording exits 1 (got ${builtOld.status})`);
+  assert(builtOld.stderr.includes("dist/public/index.html"), "flags the built file");
+  assert(/clinically\s+proven/.test(builtOld.stderr), "catches phrasing split across lines");
+  if (builtOld.status !== 1) console.error(builtOld.stderr);
+
+  const builtCitationDir = fixture("built-citation", {
+    "dist/public/research/study.html":
+      `<!doctype html><html><head><title>Clinically proven hot flash relief | Journal</title></head><body><nav>Clinically proven</nav><h1>Clinically proven hot flash relief</h1><p>Citation</p><p>Smith J. Clinically proven hot flash relief. J Menopause. 2025. doi:10.1000/abc</p><p>Summary of the study.</p></body></html>`,
+  });
+  const builtCitation = runValidator(builtCitationDir);
+  assert(builtCitation.status === 0, `citation title in built output is ignored (got ${builtCitation.status})`);
+  assert(/1 built files checked/.test(builtCitation.stdout), "still checks the citation page file");
+  if (builtCitation.status !== 0) console.error(builtCitation.stderr);
+
   // Missing scanned folder.
   console.log("Missing folder:");
   const missingPath = join(root, "does-not-exist");

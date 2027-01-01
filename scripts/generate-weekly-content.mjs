@@ -7,6 +7,7 @@
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { assertGeneratedContentClean } from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -186,12 +187,14 @@ export async function generateWeeklyContent(weekNumber) {
 
   const products = [];
   const comparisons = [];
+  let rejectedProduct = false;
 
   if (unusedProducts.length > 0) {
     const candidate = unusedProducts[weekNumber % unusedProducts.length];
     console.log(`   Generating review for: ${candidate.name}`);
     try {
       const aiContent = await generateProductReview(candidate);
+      assertGeneratedContentClean(`product "${candidate.name}"`, aiContent);
       const id = slugify(candidate.name);
       const slug = id + "-review";
       products.push({
@@ -223,11 +226,12 @@ export async function generateWeeklyContent(weekNumber) {
       log.generatedProducts.push(id);
       console.log(`   ✅ Generated: ${candidate.name}`);
     } catch (err) {
+      if (err?.message?.startsWith("AI-generated content for")) rejectedProduct = true;
       console.error(`   ❌ Failed to generate ${candidate.name}: ${err.message}`);
     }
   }
 
-  if (unusedComparisons.length > 0) {
+  if (unusedComparisons.length > 0 && !rejectedProduct) {
     const candidate = unusedComparisons[weekNumber % unusedComparisons.length];
     // Only generate if both products exist
     if (existingIds.includes(candidate.product1Id) && existingIds.includes(candidate.product2Id)) {
@@ -236,6 +240,7 @@ export async function generateWeeklyContent(weekNumber) {
       console.log(`   Generating comparison: ${p1Name} vs ${p2Name}`);
       try {
         const aiContent = await generateComparisonContent(candidate, p1Name, p2Name);
+        assertGeneratedContentClean(`comparison "${p1Name} vs ${p2Name}"`, aiContent);
         const id = candidate.product1Id + "-vs-" + candidate.product2Id;
         comparisons.push({
           id,
