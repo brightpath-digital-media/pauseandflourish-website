@@ -194,7 +194,7 @@ export default function ProductReview() {
                   <span className="editor-pick-badge text-xs px-3 py-1">Editor's Pick</span>
                 </div>
               )}
-              <div className="mb-3"><FreshCatalogPrice product={product} className="text-2xl" />{(!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <p className="font-body text-xs" style={{ color: "var(--pf-muted)" }}>See price on Amazon</p>}</div>
+              <div className="mb-3"><FreshCatalogPrice product={product} className="text-2xl" />{!product.sourceRecord && (!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <p className="font-body text-xs" style={{ color: "var(--pf-muted)" }}>See price on Amazon</p>}</div>
               <VerifiedAmazonCta product={product} label="Check Price on Amazon" className="w-full mt-4" />
               <p className="font-body text-xs text-center mt-2" style={{ color: "var(--pf-muted)" }}>
                 Affiliate link - we earn a commission at no extra cost to you
@@ -348,7 +348,7 @@ export default function ProductReview() {
             </div>
 
             <p className="font-body text-xs mt-4" style={{ color: "var(--pf-muted)" }}>
-              Prices and availability subject to change. Last verified on Amazon.
+              {product.sourceRecord ? `Product details come from ${product.brand}'s website, read ${product.sourceRecord.lastCheckedOn}.` : "Prices and availability subject to change. Last verified on Amazon."}
             </p>
 
             <HealthDisclaimers showDshea={product.isDietarySupplement} />

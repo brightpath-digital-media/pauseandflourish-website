@@ -8,7 +8,7 @@ import { comparisons, getProductById, amazonLink } from "@/lib/products";
 import { updateDocumentMeta, buildArticleSchema, buildBreadcrumbSchema, buildPersonSchema, injectStructuredData } from "@/lib/seo";
 import { getAuthor } from "@/lib/authors";
 import { QUIZ_RESULT_KEY } from "@/pages/MenopauseQuiz";
-import { HeadToHeadTable, VerifiedAmazonCta, FreshCatalogPrice, catalogIsFresh, currentPriceNumber } from "@/components/ProductCommerce";
+import { HeadToHeadTable, VerifiedAmazonCta, FreshCatalogPrice, catalogIsFresh, currentPriceNumber, noneEarns } from "@/components/ProductCommerce";
 import { commerceItemListSchema } from "@/lib/commerceSeo";
 import { HealthDisclaimers } from "@/components/HealthDisclaimers";
 import { getRenderableProductImage } from "@/lib/productImageFreshness";
@@ -321,7 +321,7 @@ export default function ComparisonPage() {
             <div key={product.id} className="p-4 rounded-sm border" style={{ borderColor: "var(--pf-line)" }}>
               <p className="section-label text-xs mb-1">{i === 0 ? "🏆 Winner" : "Runner-Up"}</p>
               <p className="font-body font-semibold text-sm mb-2" style={{ color: "var(--pf-ink)" }}>{product.name}</p>
-              <div className="mb-3"><FreshCatalogPrice product={product} />{(!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>See price on Amazon</span>}</div>
+              <div className="mb-3"><FreshCatalogPrice product={product} />{!product.sourceRecord && (!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>See price on Amazon</span>}</div>
               <div className="flex gap-2">
                 <Link href={`/review/${product.slug}`}>
                   <button className="btn-primary text-xs py-2 px-3 rounded-sm">Review</button>
@@ -334,7 +334,7 @@ export default function ComparisonPage() {
 
         <p className="font-body text-xs mt-6" style={{ color: "var(--pf-muted)" }}>
           Published: {new Date(comparison.publishDate ?? "2026-05-02").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} · 
-          Prices subject to change. Amazon affiliate links - we earn a commission at no extra cost to you.
+          {noneEarns([product1, product2]) ? "Product details come from each maker's website. The links go to the makers and earn us nothing." : "Prices subject to change. Amazon affiliate links - we earn a commission at no extra cost to you."}
         </p>
 
         <HealthDisclaimers showDshea={product1.isDietarySupplement || product2.isDietarySupplement} />

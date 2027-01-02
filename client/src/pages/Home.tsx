@@ -159,7 +159,7 @@ function FeaturedComparison({ comparison }: { comparison: Comparison }) {
         </div>
         {win ? <span className="editor-pick-badge rounded-sm" style={{ backgroundColor: "var(--pf-primary)", color: "var(--pf-on-primary)" }}>Winner</span> : <span className="font-label text-[0.65rem] uppercase font-semibold" style={{ color: "var(--pf-soft)", letterSpacing: "0.1em" }}>Runner-up</span>}
         <Link href={`/review/${p.slug}`}><span className="font-display font-semibold leading-tight" style={{ fontSize: "1.05rem", color: "var(--pf-ink)" }}>{p.name}</span></Link>
-        {hasVerifiedAsin(p.asin) ? <VerifiedAmazonCta product={p} label="Check price" compact /> : null}
+        {hasVerifiedAsin(p.asin) || p.sourceRecord ? <VerifiedAmazonCta product={p} label="Check price" compact /> : null}
       </div>
     );
   };
