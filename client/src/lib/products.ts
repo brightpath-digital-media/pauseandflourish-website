@@ -186,7 +186,7 @@ export const allProducts: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "heroImage": "",
-    "summary": "An under-bed unit that sends temperature-regulated air into the bedding.",
+    "summary": "A unit that sits under or beside the bed and sends temperature-regulated air into the bedding.",
     "pros": [
       "Nothing water-filled in the bed",
       "Heats as well as cools",
@@ -194,19 +194,19 @@ export const allProducts: Product[] = [
     ],
     "cons": [
       "Its lowest temperature depends on how warm the room is",
-      "Needs at least 6 inches under the bed"
+      "Going under the bed needs at least 6 inches; it can also sit beside the bed"
     ],
     "ingredients": [],
-    "verdict": "An air-based option for a bed with room underneath.",
+    "verdict": "An air-based option that keeps water out of the bed.",
     "score": 0,
     "editorPick": false,
-    "bestFor": "Sleepers who want air moving through the bedding rather than a topper",
+    "bestFor": "Air moving through the bedding rather than a topper",
     "tags": [
       "bed cooling",
       "sleep temperature"
     ],
-    "shortDescription": "An under-bed unit that sends temperature-regulated air into the bedding.",
-    "fullReview": "BedJet 3 is an air system: a base unit under the bed sends air through a hose into the bedding. BedJet gives a thermostat-regulated range of 66°F to 109°F and notes that the lowest temperature depends on the bedroom, with the best cooling in rooms below 79°F.\n\nThe base unit measures 15.5 x 10.5 x 5.75 inches and needs at least 6 inches of clearance under the bed. A remote is included, Wi-Fi and Bluetooth are built in, and the air filter is washable.\n\nThis summary is based on BedJet's own product page. We have not used the product. It is not a medical device and this is not medical advice.",
+    "shortDescription": "A unit that sits under or beside the bed and sends temperature-regulated air into the bedding.",
+    "fullReview": "BedJet 3 is an air system: a base unit under or beside the bed sends air through a hose into the bedding. BedJet gives a thermostat-regulated range of 66°F to 109°F and notes that the lowest temperature depends on the bedroom, with the best cooling in rooms below 79°F.\n\nThe base unit measures 15.5 x 10.5 x 5.75 inches and needs at least 6 inches of clearance to go under the bed. BedJet says it can also sit beside the bed. A remote is included, Wi-Fi and Bluetooth are built in, and the air filter is washable.\n\nThis summary is based on BedJet's own product page. We have not used the product. It is not a medical device and this is not medical advice.",
     "priceDisplay": "",
     "publishDate": "2027-01-02",
     "authorId": "diane-kessler",
@@ -233,8 +233,8 @@ export const allProducts: Product[] = [
           "checkedOn": "2027-01-02"
         },
         {
-          "key": "Under-bed clearance",
-          "value": "6 inches minimum",
+          "key": "Bed placement",
+          "value": "6 inches minimum to go under the bed; it can also sit beside the bed",
           "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
           "checkedOn": "2027-01-02"
         },
@@ -305,7 +305,7 @@ export const allProducts: Product[] = [
     "verdict": "A water-based option with the lower stated minimum temperature.",
     "score": 0,
     "editorPick": false,
-    "bestFor": "Sleepers who want the lower stated temperature setting",
+    "bestFor": "The lower stated temperature setting",
     "tags": [
       "bed cooling",
       "sleep temperature"
