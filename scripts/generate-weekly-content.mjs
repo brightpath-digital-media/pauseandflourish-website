@@ -9,6 +9,8 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { assertGeneratedContentClean } from "./content-claims.mjs";
 
+export { assertGeneratedContentClean };
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const PRODUCTS_FILE = join(ROOT, "client/src/lib/products.ts");
