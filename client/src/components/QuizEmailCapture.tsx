@@ -41,12 +41,24 @@ type SubmitState = "idle" | "submitting" | "success" | "error" | "already_subscr
 
 // ─── Analytics helper ─────────────────────────────────────────────────────────
 
-function fireGa4Event(eventName: string, params: Record<string, string>) {
+// These events take no parameters on purpose: the menopause stage and quiz
+// answers are health information and must never be sent to analytics.
+function fireGa4Event(eventName: "quiz_email_capture" | "guide_download") {
   try {
     if (typeof window !== "undefined" && (window as any).gtag) {
-      (window as any).gtag("event", eventName, params);
+      (window as any).gtag("event", eventName);
     }
   } catch {}
+}
+
+// The guide file name contains the stage. A link on the page would be recorded
+// automatically as a file download, so click a link that is never attached to
+// the document: the click does not reach Google's document-level listener.
+function downloadGuide(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "";
+  link.click();
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -122,11 +134,7 @@ export default function QuizEmailCapture({
         setDownloadUrl(`/guides/paf-guide-${stageSlug}.pdf`);
 
         // Fire GA4 event
-        fireGa4Event("quiz_email_capture", {
-          stage: stageSlug,
-          stage_label: stageLabel,
-          result: result,
-        });
+        fireGa4Event("quiz_email_capture");
       } else {
         setErrorMessage("Something went wrong. Please try again.");
         setSubmitState("error");
@@ -158,28 +166,23 @@ export default function QuizEmailCapture({
 
         {/* Lead-magnet download button */}
         {downloadUrl && (
-          <a
-            href={downloadUrl}
-            download
+          <button
+            type="button"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-sm font-label font-semibold text-sm transition-opacity hover:opacity-90"
             style={{
               backgroundColor: stageColor,
               color: "var(--pf-paper)",
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              textDecoration: "none",
             }}
-            onClick={() =>
-              fireGa4Event("guide_download", {
-                stage: stageSlug,
-                stage_label: stageLabel,
-                file: `paf-guide-${stageSlug}.pdf`,
-              })
-            }
+            onClick={() => {
+              fireGa4Event("guide_download");
+              downloadGuide(downloadUrl);
+            }}
           >
             <Download size={16} />
             Download Your {stageLabel} Guide
-          </a>
+          </button>
         )}
       </div>
     );
@@ -278,7 +281,7 @@ export default function QuizEmailCapture({
         </button>
 
         <p className="text-xs mt-3 text-center" style={{ color: "#9C9C9C" }}>
-          No spam, ever. Unsubscribe at any time. Your stage is saved privately on your device. By subscribing, you agree to our <a href="/privacy" className="underline">Privacy Policy</a>.
+          No spam, ever. Unsubscribe at any time. Your stage is sent with your email to our email service so we can send content for that stage. By subscribing, you agree to our <a href="/privacy" className="underline">Privacy Policy</a>.
         </p>
       </form>
     </div>

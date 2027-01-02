@@ -17,10 +17,15 @@
  *   params: { product_name, destination_url, asin? }
  *
  * quiz_email_capture — fired on successful email subscription from quiz
- *   params: { stage, stage_label, result }
+ *   params: none
  *
  * guide_download    — fired when the lead-magnet PDF download button is clicked
- *   params: { stage, stage_label, file }
+ *   params: none
+ *
+ * ── Health information ───────────────────────────────────────────────────────
+ * Never send a menopause stage or quiz answer to analytics. Stage guide pages
+ * (/stage/...) name a stage in their address and title, so once one is opened
+ * nothing more is sent to Google until the next full page load.
  *
  * ── UTM Parameters ───────────────────────────────────────────────────────────
  * GA4 automatically preserves and attributes inbound UTM parameters
@@ -34,6 +39,40 @@ declare global {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
   }
+}
+
+// ─── Stage pages are never reported ───────────────────────────────────────────
+
+let stageBlocked = false;
+
+function isStagePage(url: string): boolean {
+  try {
+    return /^\/+stage(\/|$)/i.test(new URL(url, window.location.href).pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sets Google's documented opt-out flag before the address changes to a stage
+ * page. The flag also stops the events Google records on its own (history page
+ * views, scrolls, clicks). It stays set, so a later page cannot report the
+ * stage page as its referrer. Must run before gtag.js loads.
+ */
+function guardStagePages(measurementId: string): void {
+  const block = () => {
+    stageBlocked = true;
+    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
+  };
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original = window.history[method];
+    window.history[method] = function (this: History, data: unknown, unused: string, url?: string | URL | null) {
+      if (url != null && isStagePage(String(url))) block();
+      return original.call(this, data, unused, url);
+    };
+  }
+  window.addEventListener("popstate", () => { if (isStagePage(window.location.href)) block(); }, true);
+  if (isStagePage(window.location.href)) block();
 }
 
 // ─── Initialise GA4 ───────────────────────────────────────────────────────────
@@ -59,6 +98,9 @@ export function initGA4(): void {
   // Idempotency guard
   if (window.gtag) return;
 
+  guardStagePages(measurementId);
+  if (stageBlocked) return; // opened on a stage page: do not load Google at all
+
   // Inject gtag.js script
   const script = document.createElement("script");
   script.async = true;
@@ -77,6 +119,8 @@ export function initGA4(): void {
   window.gtag("config", measurementId, {
     // GA4 automatically handles UTM parameters — no extra config needed
     send_page_view: true,
+    // Arriving from a stage page by a full page load: do not report it.
+    ...(document.referrer && isStagePage(document.referrer) ? { page_referrer: `${window.location.origin}/` } : {}),
   });
 }
 
@@ -86,7 +130,7 @@ let lastTrackedPath = "";
 
 /** Fire a page_view for client-side route changes (the config call covers only the first load). */
 export function trackPageView(path: string): void {
-  if (typeof window === "undefined" || !window.gtag) return;
+  if (typeof window === "undefined" || !window.gtag || stageBlocked) return;
   if (path === lastTrackedPath) return;
   if (!lastTrackedPath) { lastTrackedPath = path; return; } // first render: already sent by config
   lastTrackedPath = path;
