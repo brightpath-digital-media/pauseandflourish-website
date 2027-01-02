@@ -85,6 +85,31 @@ const COMPARISON_CANDIDATES = [
   { product1Id: "coq10-ubiquinol", product2Id: "vitamin-b12-energy", category: "Cognitive & Energy Support", categorySlug: "cognitive-energy-support" },
 ];
 
+
+// ============================================================
+// GENERATED CONTENT CLAIMS CHECK (fail closed)
+// ============================================================
+// Runs the same prohibited-claims scanner as the build-time gate on
+// AI-generated copy. Throws so the caller skips the item instead of writing it.
+export function assertGeneratedContentClean(label, content) {
+  const texts = [];
+  for (const value of Object.values(content)) {
+    if (typeof value === "string") texts.push(value);
+    else if (Array.isArray(value)) {
+      for (const item of value) {
+        if (typeof item === "string") texts.push(item);
+      }
+    }
+  }
+  const findings = findClaims(`generated:${label}`, texts.join("\n"));
+  if (findings.length > 0) {
+    const details = findings.map((f) => `"${f.phrase}" (${f.label})`).join("; ");
+    throw new Error(
+      `AI-generated content for ${label} failed the content claims check and was skipped: ${details}`,
+    );
+  }
+}
+
 // ============================================================
 // AI CONTENT GENERATION
 // ============================================================
@@ -137,7 +162,15 @@ Be accurate, helpful, and honest. Acknowledge limitations. Focus on menopause-sp
   // Extract JSON from the response
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error(`No JSON found in AI response for ${candidate.name}`);
-  return JSON.parse(jsonMatch[0]);
+  const content = JSON.parse(jsonMatch[0]);
+  assertGeneratedContentClean(`product "${candidate.name}"`, {
+    shortDescription: content.shortDescription,
+    fullReview: content.fullReview,
+    pros: content.pros,
+    cons: content.cons,
+    bestFor: content.bestFor,
+  });
+  return content;
 }
 
 async function generateComparisonContent(candidate, product1Name, product2Name) {
@@ -160,7 +193,14 @@ Return ONLY a valid JSON object with these exact fields:
   const raw = await callOpenAI(prompt);
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error(`No JSON found in AI response for comparison`);
-  return JSON.parse(jsonMatch[0]);
+  const content = JSON.parse(jsonMatch[0]);
+  assertGeneratedContentClean("comparison", {
+    title: content.title,
+    subtitle: content.subtitle,
+    winnerReason: content.winnerReason,
+    verdict: content.verdict,
+  });
+  return content;
 }
 
 // ============================================================
