@@ -30,15 +30,7 @@ export default function About() {
         name: "PauseAndFlourish",
       },
       description:
-        "A team of women's health researchers and writers specializing in menopause, perimenopause, and midlife wellness. Our reviews are grounded in clinical evidence, ingredient science, and published research.",
-      knowsAbout: [
-        "Menopause",
-        "Perimenopause",
-        "Women's Health",
-        "Dietary Supplements",
-        "Hormonal Health",
-        "Women's Wellness",
-      ],
+        "The editorial team that publishes PauseAndFlourish's research-based reviews on menopause and perimenopause products. Editorial information, not medical advice.",
     };
     injectStructuredData(personSchema, "person-schema");
   }, []);
@@ -104,12 +96,13 @@ export default function About() {
                   PauseAndFlourish Editorial Team
                 </p>
                 <p className="font-body text-sm mb-2" style={{ color: "var(--pf-soft-ink)" }}>
-                  Women's Health Researchers &amp; Writers
+                  Research-Based Editorial
                 </p>
                 <p className="font-body text-sm leading-relaxed" style={{ color: "var(--pf-ink)" }}>
-                  Our editorial team specializes in menopause, perimenopause, and midlife
-                  wellness. Every review is grounded in clinical evidence, ingredient science,
-                  and published research. We do not accept payment for positive
+                  Our reviews are research-based editorial about menopause, perimenopause, and
+                  midlife wellness, drawing on ingredient information and published research.
+                  They are not medical advice; talk with your healthcare provider before
+                  starting a supplement or treatment. We do not accept payment for positive
                   reviews, and our affiliate relationships never influence our ratings or
                   recommendations.
                 </p>
@@ -199,11 +192,9 @@ export default function About() {
           </h2>
 
           <p className="font-body leading-relaxed" style={{ color: "var(--pf-ink)" }}>
-            We publish new content every Monday, including new product reviews and head-to-head
-            comparisons across our eight product categories. Our content is reviewed weekly for
-            accuracy and updated whenever new clinical evidence or product formulations emerge.
-            Each review displays its original publish date; if a review has been materially
-            updated, the updated date is also shown.
+            We add and revise content as our research and the product catalog change. There is
+            no fixed publishing or review schedule, so check current product details with the
+            seller. Each review displays its publish date.
           </p>
 
           {/* ── Contact ─────────────────────────────────────────────────────── */}
