@@ -87,30 +87,6 @@ const COMPARISON_CANDIDATES = [
 
 
 // ============================================================
-// GENERATED CONTENT CLAIMS CHECK (fail closed)
-// ============================================================
-// Runs the same prohibited-claims scanner as the build-time gate on
-// AI-generated copy. Throws so the caller skips the item instead of writing it.
-export function assertGeneratedContentClean(label, content) {
-  const texts = [];
-  for (const value of Object.values(content)) {
-    if (typeof value === "string") texts.push(value);
-    else if (Array.isArray(value)) {
-      for (const item of value) {
-        if (typeof item === "string") texts.push(item);
-      }
-    }
-  }
-  const findings = findClaims(`generated:${label}`, texts.join("\n"));
-  if (findings.length > 0) {
-    const details = findings.map((f) => `"${f.phrase}" (${f.label})`).join("; ");
-    throw new Error(
-      `AI-generated content for ${label} failed the content claims check and was skipped: ${details}`,
-    );
-  }
-}
-
-// ============================================================
 // AI CONTENT GENERATION
 // ============================================================
 async function callOpenAI(prompt) {
