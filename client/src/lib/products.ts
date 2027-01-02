@@ -2,6 +2,8 @@
 // All Amazon links use affiliate tag: pauseandflourish-20
 // Categories: menopause supplements, sleep, hot flash, bone health, intimate health, skincare, fitness, cognitive
 
+import type { SourceRecord } from "./linkChoice";
+
 export const AFFILIATE_TAG = "pauseandflourish-20";
 
 export function buildAffiliateUrl(asin: string): string {
@@ -12,6 +14,8 @@ export function buildAffiliateUrl(asin: string): string {
 export const amazonLink = buildAffiliateUrl;
 
 export interface Product {
+  /** Set only on maker-sourced records (asin stays ""). See lib/linkChoice.ts. */
+  sourceRecord?: SourceRecord;
   id: string;
   slug: string;
   name: string;

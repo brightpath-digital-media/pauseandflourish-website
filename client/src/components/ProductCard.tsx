@@ -35,6 +35,7 @@ function PriceDisplay({
   fontSize?: string;
   color?: string;
 }) {
+  if (product.sourceRecord) return null;
   if (isProductPriceFresh(product.asin) && product.priceDisplay) {
     return (
       <span className="font-label font-bold block" style={{ color, fontSize }}>

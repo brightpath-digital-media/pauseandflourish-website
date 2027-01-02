@@ -146,7 +146,7 @@ function FeaturedComparison({ comparison }: { comparison: Comparison }) {
   const winnerId = comparison.winnerId ?? comparison.winner;
   const rows: Array<[string, (p: Product) => string]> = [
     ["Best for", p => p.bestFor],
-    ["Our score", p => `${p.score}/10`],
+    ["Our score", p => p.sourceRecord ? "Not scored" : `${p.score}/10`],
     ["Editor's pick", p => p.editorPick ? "Yes" : "No"],
     ["Category", p => p.category],
   ];
@@ -159,7 +159,7 @@ function FeaturedComparison({ comparison }: { comparison: Comparison }) {
         </div>
         {win ? <span className="editor-pick-badge rounded-sm" style={{ backgroundColor: "var(--pf-primary)", color: "var(--pf-on-primary)" }}>Winner</span> : <span className="font-label text-[0.65rem] uppercase font-semibold" style={{ color: "var(--pf-soft)", letterSpacing: "0.1em" }}>Runner-up</span>}
         <Link href={`/review/${p.slug}`}><span className="font-display font-semibold leading-tight" style={{ fontSize: "1.05rem", color: "var(--pf-ink)" }}>{p.name}</span></Link>
-        {hasVerifiedAsin(p.asin) ? <VerifiedAmazonCta product={p} label="Check price" compact /> : null}
+        {hasVerifiedAsin(p.asin) || p.sourceRecord ? <VerifiedAmazonCta product={p} label="Check price" compact /> : null}
       </div>
     );
   };

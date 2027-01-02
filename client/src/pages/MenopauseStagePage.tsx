@@ -137,7 +137,7 @@ export default function MenopauseStagePage() {
                 {getRenderableProductImage(topPick) ? <ProductImage product={topPick} className="max-h-full max-w-full object-contain p-4" sizes="240px" eager /> : <span className="font-body text-xs" style={{ color: "var(--pf-muted)" }} data-image-free="listing image not yet available for this product">No image</span>}
               </div>
               <div className="flex flex-col">
-                <span className="inline-flex items-center gap-1 self-start font-label text-xs font-bold px-3 py-1 rounded-sm mb-3" style={{ background: "var(--pf-accent)", color: "#fff", letterSpacing: "0.1em", textTransform: "uppercase" }}><Trophy size={12} /> {topPick.editorPick ? "Editor's pick" : "Highest score"} · {topPick.score}/10</span>
+                <span className="inline-flex items-center gap-1 self-start font-label text-xs font-bold px-3 py-1 rounded-sm mb-3" style={{ background: "var(--pf-accent)", color: "#fff", letterSpacing: "0.1em", textTransform: "uppercase" }}><Trophy size={12} /> {topPick.editorPick ? "Editor's pick" : "Highest score"}{topPick.sourceRecord ? "" : ` · ${topPick.score}/10`}</span>
                 <p className="section-label text-xs mb-1">{topPick.brand} · {topPick.category}</p>
                 <h3 className="font-display font-bold leading-snug mb-2" style={{ fontSize: "1.4rem", color: "var(--pf-ink)" }}>{topPick.name}</h3>
                 <p className="font-body leading-relaxed mb-2" style={{ color: "var(--pf-ink)" }}>{topPick.verdict}</p>

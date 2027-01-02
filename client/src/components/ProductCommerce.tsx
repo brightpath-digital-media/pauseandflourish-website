@@ -4,8 +4,12 @@ import type React from "react";
 import { type Product, amazonLink } from "@/lib/products";
 import { isProductPriceFresh } from "@/lib/priceFreshness.generated";
 import { trackAffiliateClick } from "@/lib/analytics";
+import { AFFILIATE_TAG } from "@/lib/products";
+import { chooseProductLink, type SourceRecord } from "@/lib/linkChoice";
 
 type CommerceProduct = Pick<Product, "asin" | "name" | "shortDescription" | "bestFor" | "price" | "priceDisplay"> & {
+  brand?: string;
+  sourceRecord?: SourceRecord;
   availability?: string;
   isBuyBoxWinner?: boolean;
 };
@@ -22,6 +26,11 @@ export function currentPriceNumber(price: unknown): number {
   return Number(String(price ?? "").replace(/[^0-9.]/g, "")) || 0;
 }
 
+/** True when every product given is a maker-sourced record whose link earns nothing. */
+export function noneEarns(products: CommerceProduct[]): boolean {
+  return products.every((p) => p.sourceRecord && !chooseProductLink(p.brand ?? "", p.sourceRecord, AFFILIATE_TAG).sponsored);
+}
+
 export function FreshCatalogPrice({ product, className = "", color = "var(--pf-primary)" }: { product: CommerceProduct; className?: string; color?: string }) {
   if (!catalogIsFresh(product) || !product.priceDisplay || currentPriceNumber(product.price) <= 0) return null;
   return (
@@ -33,6 +42,25 @@ export function FreshCatalogPrice({ product, className = "", color = "var(--pf-p
 }
 
 export function VerifiedAmazonCta({ product, label = "Check Price on Amazon", className = "", compact = false }: { product: CommerceProduct; label?: string; className?: string; compact?: boolean }) {
+  if (product.sourceRecord) {
+    const link = chooseProductLink(product.brand ?? "", product.sourceRecord, AFFILIATE_TAG);
+    const anchor = (
+      <a
+        href={link.href}
+        target="_blank"
+        rel={link.sponsored ? "sponsored nofollow noopener" : "noopener"}
+        data-link-kind={link.kind}
+        className={`btn-amazon inline-flex items-center justify-center gap-2 rounded-sm ${compact ? "py-2 px-3 text-xs" : "py-2.5 px-4 text-sm"} ${className}`}
+        onClick={link.sponsored ? () => trackAffiliateClick(product.name, link.href) : undefined}
+      >
+        {link.label} <ExternalLink size={compact ? 10 : 12} />
+      </a>
+    );
+    // An affiliate link on a record without a licensed photo says why it has none (image-coverage gate).
+    return link.sponsored && product.sourceRecord.image.policy === "none"
+      ? <span data-product data-image-free="maker-sourced record without a licensed photo">{anchor}</span>
+      : anchor;
+  }
   if (!hasVerifiedAsin(product.asin)) {
     return <span className={`font-body text-xs ${className}`} style={{ color: "var(--pf-soft)" }}>No verified link</span>;
   }
@@ -61,7 +89,7 @@ export function ProductComparisonTable({ products }: { products: CommerceProduct
       <div className="rounded-sm border min-w-[680px]" style={{ borderColor: "var(--pf-line)", background: "#FAFDFC" }}>
         <div className="px-5 py-4 border-b" style={{ borderColor: "var(--pf-line)" }}>
           <h2 className="font-display font-bold text-2xl" style={{ color: "var(--pf-ink)" }}>Compare the Top Picks</h2>
-          <p className="font-body text-xs mt-1" style={{ color: "var(--pf-soft-ink)" }}>Prices appear only when a current Amazon catalog response is available.</p>
+          <p className="font-body text-xs mt-1" style={{ color: "var(--pf-soft-ink)" }}>{products.every((p) => p.sourceRecord) ? "We do not list prices for these products." : "Prices appear only when a current Amazon catalog response is available."}</p>
         </div>
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead><tr className="font-label text-xs uppercase tracking-wide" style={{ color: "var(--pf-soft-ink)" }}>
@@ -71,7 +99,7 @@ export function ProductComparisonTable({ products }: { products: CommerceProduct
             {products.map((product) => <tr key={product.asin || product.name} className="border-t" style={{ borderColor: "#E4F1EE" }}>
               <td className="px-5 py-4 font-body font-semibold text-sm" style={{ color: "var(--pf-ink)" }}>{product.name}</td>
               <td className="px-5 py-4 font-body text-xs leading-relaxed" style={{ color: "var(--pf-soft-ink)" }}>{keySpec(product)}</td>
-              <td className="px-5 py-4 whitespace-nowrap align-middle"><FreshCatalogPrice product={product} className="text-sm" />{!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0 ? <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>{hasVerifiedAsin(product.asin) ? "See price on Amazon" : "Not linked"}</span> : null}</td>
+              <td className="px-5 py-4 whitespace-nowrap align-middle"><FreshCatalogPrice product={product} className="text-sm" />{product.sourceRecord ? <span className="font-body text-xs">Not listed</span> : !catalogIsFresh(product) || currentPriceNumber(product.price) <= 0 ? <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>{hasVerifiedAsin(product.asin) ? "See price on Amazon" : "Not linked"}</span> : null}</td>
               <td className="px-5 py-4 whitespace-nowrap align-middle"><VerifiedAmazonCta product={product} compact /></td>
             </tr>)}
           </tbody>
@@ -88,14 +116,14 @@ export function ProductComparisonTable({ products }: { products: CommerceProduct
  */
 export function HeadToHeadTable({ products, winnerId, stageMeta }: { products: Product[]; winnerId: string; stageMeta?: Record<string, { label: string; color: string; bg: string }> }) {
   const rows: [string, (p: Product) => React.ReactNode][] = [
-    ["Our score", (p) => <span className="font-display font-bold text-xl" style={{ color: p.id === winnerId ? "var(--pf-accent)" : "var(--pf-ink)" }}>{p.score}<span className="font-body text-xs font-normal" style={{ color: "var(--pf-muted)" }}> / 10</span></span>],
+    ["Our score", (p) => p.sourceRecord ? "Not scored" : <span className="font-display font-bold text-xl" style={{ color: p.id === winnerId ? "var(--pf-accent)" : "var(--pf-ink)" }}>{p.score}<span className="font-body text-xs font-normal" style={{ color: "var(--pf-muted)" }}> / 10</span></span>],
     ["Editor's pick", (p) => p.editorPick ? <span className="inline-flex items-center gap-1" style={{ color: "var(--pf-primary)" }}><CheckCircle size={14} /> Yes</span> : <span style={{ color: "var(--pf-muted)" }}>—</span>],
     ["Best for", (p) => p.bestFor],
     ["Category", (p) => p.category],
     ["Stages", (p) => <span className="flex flex-wrap gap-1">{p.stages.map((st) => <span key={st} className="font-label text-[10px] px-2 py-0.5 rounded-sm" style={{ background: stageMeta?.[st]?.bg ?? "var(--pf-tint)", color: stageMeta?.[st]?.color ?? "var(--pf-primary)" }}>{stageMeta?.[st]?.label ?? st}</span>)}</span>],
     ["Strengths", (p) => <ul className="space-y-1">{p.pros.slice(0, 3).map((x, i) => <li key={i} className="flex items-start gap-1.5"><CheckCircle size={13} className="mt-0.5 shrink-0" style={{ color: "var(--pf-primary)" }} /><span>{x}</span></li>)}</ul>],
     ["Trade-offs", (p) => <ul className="space-y-1">{p.cons.slice(0, 2).map((x, i) => <li key={i} className="flex items-start gap-1.5"><XCircle size={13} className="mt-0.5 shrink-0" style={{ color: "var(--pf-accent)" }} /><span>{x}</span></li>)}</ul>],
-    ["Price", (p) => <span><FreshCatalogPrice product={p} className="text-base" />{(!catalogIsFresh(p) || currentPriceNumber(p.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>{hasVerifiedAsin(p.asin) ? "See price on Amazon" : "Not linked"}</span>}</span>],
+    ["Price", (p) => <span><FreshCatalogPrice product={p} className="text-base" />{(!catalogIsFresh(p) || currentPriceNumber(p.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>{p.sourceRecord ? "Not listed" : hasVerifiedAsin(p.asin) ? "See price on Amazon" : "Not linked"}</span>}</span>],
     ["Buy", (p) => <VerifiedAmazonCta product={p} compact />],
     ["Full review", (p) => <Link href={`/review/${p.slug}`}><a className="inline-flex items-center gap-1 font-semibold underline" style={{ color: "var(--pf-primary)" }}>Read our review <ArrowRight size={13} /></a></Link>],
   ];

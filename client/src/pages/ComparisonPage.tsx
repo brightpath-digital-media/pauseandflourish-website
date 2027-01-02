@@ -8,7 +8,7 @@ import { comparisons, getProductById, amazonLink } from "@/lib/products";
 import { updateDocumentMeta, buildArticleSchema, buildBreadcrumbSchema, buildPersonSchema, injectStructuredData } from "@/lib/seo";
 import { getAuthor } from "@/lib/authors";
 import { QUIZ_RESULT_KEY } from "@/pages/MenopauseQuiz";
-import { HeadToHeadTable, VerifiedAmazonCta, FreshCatalogPrice, catalogIsFresh, currentPriceNumber } from "@/components/ProductCommerce";
+import { HeadToHeadTable, VerifiedAmazonCta, FreshCatalogPrice, catalogIsFresh, currentPriceNumber, noneEarns } from "@/components/ProductCommerce";
 import { commerceItemListSchema } from "@/lib/commerceSeo";
 import { HealthDisclaimers } from "@/components/HealthDisclaimers";
 import { getRenderableProductImage } from "@/lib/productImageFreshness";
@@ -242,7 +242,7 @@ export default function ComparisonPage() {
                   <span>·</span>
                   <span className="flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <span>Published {new Date(comparison.publishDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
+                    <span>Published {new Date(comparison.publishDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</span>
                   </span>
                 </>
               )}
@@ -321,7 +321,7 @@ export default function ComparisonPage() {
             <div key={product.id} className="p-4 rounded-sm border" style={{ borderColor: "var(--pf-line)" }}>
               <p className="section-label text-xs mb-1">{i === 0 ? "🏆 Winner" : "Runner-Up"}</p>
               <p className="font-body font-semibold text-sm mb-2" style={{ color: "var(--pf-ink)" }}>{product.name}</p>
-              <div className="mb-3"><FreshCatalogPrice product={product} />{(!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>See price on Amazon</span>}</div>
+              <div className="mb-3"><FreshCatalogPrice product={product} />{!product.sourceRecord && (!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <span className="font-body text-xs" style={{ color: "var(--pf-soft)" }}>See price on Amazon</span>}</div>
               <div className="flex gap-2">
                 <Link href={`/review/${product.slug}`}>
                   <button className="btn-primary text-xs py-2 px-3 rounded-sm">Review</button>
@@ -333,8 +333,8 @@ export default function ComparisonPage() {
         </div>
 
         <p className="font-body text-xs mt-6" style={{ color: "var(--pf-muted)" }}>
-          Published: {new Date(comparison.publishDate ?? "2026-05-02").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} · 
-          Prices subject to change. Amazon affiliate links - we earn a commission at no extra cost to you.
+          Published: {new Date(comparison.publishDate ?? "2026-05-02").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })} · 
+          {noneEarns([product1, product2]) ? "Product details come from each maker's website. The links go to the makers and earn us nothing." : "Prices subject to change. Amazon affiliate links - we earn a commission at no extra cost to you."}
         </p>
 
         <HealthDisclaimers showDshea={product1.isDietarySupplement || product2.isDietarySupplement} />

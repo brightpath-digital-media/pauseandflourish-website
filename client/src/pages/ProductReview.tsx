@@ -7,7 +7,7 @@ import { QUIZ_RESULT_KEY } from "./MenopauseQuiz";
 import SiteLayout from "@/components/SiteLayout";
 import { allProducts, comparisons, amazonLink, getProductsByCategory } from "@/lib/products";
 import { updateDocumentMeta, buildBreadcrumbSchema, buildPersonSchema, injectStructuredData } from "@/lib/seo";
-import { FreshCatalogPrice, VerifiedAmazonCta, catalogIsFresh, currentPriceNumber } from "@/components/ProductCommerce";
+import { FreshCatalogPrice, VerifiedAmazonCta, catalogIsFresh, currentPriceNumber, noneEarns } from "@/components/ProductCommerce";
 import { commerceItemListSchema, editorialProductSchema } from "@/lib/commerceSeo";
 import { getAuthor } from "@/lib/authors";
 import { FEATURE_USER_REVIEWS } from "@/lib/featureFlags";
@@ -194,11 +194,11 @@ export default function ProductReview() {
                   <span className="editor-pick-badge text-xs px-3 py-1">Editor's Pick</span>
                 </div>
               )}
-              <div className="mb-3"><FreshCatalogPrice product={product} className="text-2xl" />{(!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <p className="font-body text-xs" style={{ color: "var(--pf-muted)" }}>See price on Amazon</p>}</div>
+              <div className="mb-3"><FreshCatalogPrice product={product} className="text-2xl" />{!product.sourceRecord && (!catalogIsFresh(product) || currentPriceNumber(product.price) <= 0) && <p className="font-body text-xs" style={{ color: "var(--pf-muted)" }}>See price on Amazon</p>}</div>
               <VerifiedAmazonCta product={product} label="Check Price on Amazon" className="w-full mt-4" />
-              <p className="font-body text-xs text-center mt-2" style={{ color: "var(--pf-muted)" }}>
+              {!noneEarns([product]) && <p className="font-body text-xs text-center mt-2" style={{ color: "var(--pf-muted)" }}>
                 Affiliate link - we earn a commission at no extra cost to you
-              </p>
+              </p>}
             </div>
 
             {/* Pros & Cons */}
@@ -254,7 +254,7 @@ export default function ProductReview() {
                   <span>·</span>
                   <span className="flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <span>Published {new Date(product.publishDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
+                    <span>Published {new Date(product.publishDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</span>
                   </span>
                   <span>·</span>
                   <a href="/methodology" className="underline hover:text-teal-700" style={{ color: "var(--pf-muted)" }}>Editorial Methodology</a>
@@ -266,7 +266,7 @@ export default function ProductReview() {
             <div className="rounded-sm border mb-8 overflow-hidden" style={{ borderColor: "var(--pf-line)", backgroundColor: "var(--pf-panel)" }}>
               <div className="grid grid-cols-3 divide-x" style={{ borderBottom: "1px solid var(--pf-line)" }}>
                 <div className="p-4 text-center">
-                  <p className="font-display font-semibold" style={{ fontSize: "2rem", color: "var(--pf-primary)", lineHeight: 1 }}>{product.score}<span className="font-body text-sm" style={{ color: "var(--pf-soft)" }}>/10</span></p>
+                  <p className="font-display font-semibold" style={{ fontSize: "2rem", color: "var(--pf-primary)", lineHeight: 1 }}>{product.sourceRecord ? "—" : <>{product.score}<span className="font-body text-sm" style={{ color: "var(--pf-soft)" }}>/10</span></>}</p>
                   <p className="font-label text-[0.62rem] uppercase font-semibold mt-1" style={{ color: "var(--pf-soft)", letterSpacing: "0.1em" }}>Our score</p>
                 </div>
                 <div className="p-4 text-center" style={{ borderColor: "var(--pf-line)" }}>
@@ -348,7 +348,7 @@ export default function ProductReview() {
             </div>
 
             <p className="font-body text-xs mt-4" style={{ color: "var(--pf-muted)" }}>
-              Prices and availability subject to change. Last verified on Amazon.
+              {product.sourceRecord ? `Product details come from ${product.brand}'s website, read ${product.sourceRecord.lastCheckedOn}.` : "Prices and availability subject to change. Last verified on Amazon."}
             </p>
 
             <HealthDisclaimers showDshea={product.isDietarySupplement} />
