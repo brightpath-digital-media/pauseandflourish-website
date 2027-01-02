@@ -116,7 +116,7 @@ export function ProductComparisonTable({ products }: { products: CommerceProduct
  */
 export function HeadToHeadTable({ products, winnerId, stageMeta }: { products: Product[]; winnerId: string; stageMeta?: Record<string, { label: string; color: string; bg: string }> }) {
   const rows: [string, (p: Product) => React.ReactNode][] = [
-    ["Our score", (p) => <span className="font-display font-bold text-xl" style={{ color: p.id === winnerId ? "var(--pf-accent)" : "var(--pf-ink)" }}>{p.score}<span className="font-body text-xs font-normal" style={{ color: "var(--pf-muted)" }}> / 10</span></span>],
+    ["Our score", (p) => p.sourceRecord ? "Not scored" : <span className="font-display font-bold text-xl" style={{ color: p.id === winnerId ? "var(--pf-accent)" : "var(--pf-ink)" }}>{p.score}<span className="font-body text-xs font-normal" style={{ color: "var(--pf-muted)" }}> / 10</span></span>],
     ["Editor's pick", (p) => p.editorPick ? <span className="inline-flex items-center gap-1" style={{ color: "var(--pf-primary)" }}><CheckCircle size={14} /> Yes</span> : <span style={{ color: "var(--pf-muted)" }}>—</span>],
     ["Best for", (p) => p.bestFor],
     ["Category", (p) => p.category],

@@ -146,7 +146,7 @@ function FeaturedComparison({ comparison }: { comparison: Comparison }) {
   const winnerId = comparison.winnerId ?? comparison.winner;
   const rows: Array<[string, (p: Product) => string]> = [
     ["Best for", p => p.bestFor],
-    ["Our score", p => `${p.score}/10`],
+    ["Our score", p => p.sourceRecord ? "Not scored" : `${p.score}/10`],
     ["Editor's pick", p => p.editorPick ? "Yes" : "No"],
     ["Category", p => p.category],
   ];

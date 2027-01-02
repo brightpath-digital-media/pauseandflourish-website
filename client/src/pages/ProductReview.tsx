@@ -266,7 +266,7 @@ export default function ProductReview() {
             <div className="rounded-sm border mb-8 overflow-hidden" style={{ borderColor: "var(--pf-line)", backgroundColor: "var(--pf-panel)" }}>
               <div className="grid grid-cols-3 divide-x" style={{ borderBottom: "1px solid var(--pf-line)" }}>
                 <div className="p-4 text-center">
-                  <p className="font-display font-semibold" style={{ fontSize: "2rem", color: "var(--pf-primary)", lineHeight: 1 }}>{product.score}<span className="font-body text-sm" style={{ color: "var(--pf-soft)" }}>/10</span></p>
+                  <p className="font-display font-semibold" style={{ fontSize: "2rem", color: "var(--pf-primary)", lineHeight: 1 }}>{product.sourceRecord ? "—" : <>{product.score}<span className="font-body text-sm" style={{ color: "var(--pf-soft)" }}>/10</span></>}</p>
                   <p className="font-label text-[0.62rem] uppercase font-semibold mt-1" style={{ color: "var(--pf-soft)", letterSpacing: "0.1em" }}>Our score</p>
                 </div>
                 <div className="p-4 text-center" style={{ borderColor: "var(--pf-line)" }}>
