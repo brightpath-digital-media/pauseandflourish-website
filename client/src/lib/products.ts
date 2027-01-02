@@ -166,6 +166,211 @@ export const categories: Category[] = [
 // ─── Products ─────────────────────────────────────────────────────────────────
 
 export const allProducts: Product[] = [
+  // ── Maker-sourced records, 2027-01-02 ──
+  {
+    "id": "bedjet-3-climate-comfort-system",
+    "slug": "bedjet-3-climate-comfort-system-review",
+    "name": "BedJet 3 Climate Comfort System",
+    "brand": "BedJet",
+    "asin": "",
+    "isDietarySupplement": false,
+    "affiliateUrl": "",
+    "category": "Hot Flash & Cooling",
+    "categorySlug": "hot-flash-cooling",
+    "stages": [
+      "late-perimenopause",
+      "active-menopause",
+      "early-postmenopause"
+    ],
+    "price": "",
+    "rating": 0,
+    "reviewCount": 0,
+    "heroImage": "",
+    "summary": "A unit that sits under or beside the bed and sends temperature-regulated air into the bedding.",
+    "pros": [
+      "Nothing water-filled in the bed",
+      "Heats as well as cools",
+      "Washable filter with no replacements, per BedJet"
+    ],
+    "cons": [
+      "Its lowest temperature depends on how warm the room is",
+      "Going under the bed needs at least 6 inches; it can also sit beside the bed"
+    ],
+    "ingredients": [],
+    "verdict": "An air-based option that keeps water out of the bed.",
+    "score": 0,
+    "editorPick": false,
+    "bestFor": "Air moving through the bedding rather than a topper",
+    "tags": [
+      "bed cooling",
+      "sleep temperature"
+    ],
+    "shortDescription": "A unit that sits under or beside the bed and sends temperature-regulated air into the bedding.",
+    "fullReview": "BedJet 3 is an air system: a base unit under or beside the bed sends air through a hose into the bedding. BedJet gives a thermostat-regulated range of 66°F to 109°F and notes that the lowest temperature depends on the bedroom, with the best cooling in rooms below 79°F.\n\nThe base unit measures 15.5 x 10.5 x 5.75 inches and needs at least 6 inches of clearance to go under the bed. BedJet says it can also sit beside the bed. A remote is included, Wi-Fi and Bluetooth are built in, and the air filter is washable.\n\nThis summary is based on BedJet's own product page. We have not used the product. It is not a medical device and this is not medical advice.",
+    "priceDisplay": "",
+    "publishDate": "2027-01-02",
+    "authorId": "diane-kessler",
+    "sourceRecord": {
+      "makerUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+      "model": "BedJet 3",
+      "facts": [
+        {
+          "key": "How it works",
+          "value": "blows temperature-regulated air into the bedding",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Regulated temperature range",
+          "value": "66°F to 109°F; the low end depends on the room, with best cooling below 79°F",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Base unit size",
+          "value": "15.5 x 10.5 x 5.75 inches",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Bed placement",
+          "value": "6 inches minimum to go under the bed; it can also sit beside the bed",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Air hose",
+          "value": "4 feet",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Power in cool mode",
+          "value": "up to 40 W",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Controls",
+          "value": "remote included; Wi-Fi and Bluetooth built in",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Air filter",
+          "value": "washable, no replacements needed",
+          "sourceUrl": "https://bedjet.com/products/bedjet-3-climate-comfort-system-with-biorhythm-sleep-technology",
+          "checkedOn": "2027-01-02"
+        }
+      ],
+      "image": {
+        "policy": "none"
+      },
+      "confirmedAsin": null,
+      "confirmedOn": null,
+      "confirmedHow": null,
+      "lastCheckedOn": "2027-01-02"
+    }
+  },
+  {
+    "id": "sleepme-chilipad-2",
+    "slug": "sleepme-chilipad-2-review",
+    "name": "Sleepme Chilipad 2.0",
+    "brand": "Sleepme",
+    "asin": "",
+    "isDietarySupplement": false,
+    "affiliateUrl": "",
+    "category": "Hot Flash & Cooling",
+    "categorySlug": "hot-flash-cooling",
+    "stages": [
+      "late-perimenopause",
+      "active-menopause",
+      "early-postmenopause"
+    ],
+    "price": "",
+    "rating": 0,
+    "reviewCount": 0,
+    "heroImage": "",
+    "summary": "A water-based topper system with a stated range of 55°F to 115°F.",
+    "pros": [
+      "Sleepme states a low setting of 55°F",
+      "One or two temperature zones",
+      "Machine-washable top cover, per Sleepme"
+    ],
+    "cons": [
+      "Puts a water-filled layer on top of the mattress",
+      "Stated fit is limited to mattresses 10 to 16 inches tall"
+    ],
+    "ingredients": [],
+    "verdict": "A water-based option with the lower stated minimum temperature.",
+    "score": 0,
+    "editorPick": false,
+    "bestFor": "The lower stated temperature setting",
+    "tags": [
+      "bed cooling",
+      "sleep temperature"
+    ],
+    "shortDescription": "A water-based topper system with a stated range of 55°F to 115°F.",
+    "fullReview": "Chilipad 2.0 is a water system: a topper lies on the mattress and temperature-controlled water moves through it. Sleepme states a range of 55°F to 115°F, and says the topper fits mattresses 10 to 16 inches tall.\n\nIt is offered with one or two temperature zones, has a bedside remote and an app, and carries a two-year limited warranty. Sleepme says the top cover unzips and is machine-washable.\n\nThis summary is based on Sleepme's own pages. We have not used the product. It is not a medical device and this is not medical advice.",
+    "priceDisplay": "",
+    "publishDate": "2027-01-02",
+    "authorId": "diane-kessler",
+    "sourceRecord": {
+      "makerUrl": "https://sleep.me/product/chilipad",
+      "model": "Chilipad 2.0",
+      "facts": [
+        {
+          "key": "How it works",
+          "value": "moves temperature-controlled water through a topper under the sleeper",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Temperature range",
+          "value": "55°F to 115°F",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Mattress height it fits",
+          "value": "10 to 16 inches",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Zones",
+          "value": "one or two",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Controls",
+          "value": "bedside remote and app",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Warranty",
+          "value": "two-year limited",
+          "sourceUrl": "https://sleep.me/product/chilipad",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "key": "Cover",
+          "value": "top cover unzips and is machine-washable",
+          "sourceUrl": "https://sleep.me/product-comparison",
+          "checkedOn": "2027-01-02"
+        }
+      ],
+      "image": {
+        "policy": "none"
+      },
+      "confirmedAsin": null,
+      "confirmedOn": null,
+      "confirmedHow": null,
+      "lastCheckedOn": "2027-01-02"
+    }
+  },
   // ── New Reviews: Week of 2026-09-07 ───────────────────────────────────────
   {
     id: "choshome-cooling-blanket",
@@ -2771,6 +2976,28 @@ export function getCategoryBySlug(slug: string): Category | undefined {
 // ─── Comparisons ─────────────────────────────────────────────────────────────
 
 export const comparisons: Comparison[] = [
+  // ── Maker-sourced records, 2027-01-02 ──
+  {
+    "id": "bedjet-3-vs-sleepme-chilipad-2",
+    "slug": "bedjet-3-vs-sleepme-chilipad-2",
+    "title": "BedJet 3 vs. Sleepme Chilipad 2.0",
+    "subtitle": "Air under the covers or water through a topper",
+    "category": "Hot Flash & Cooling",
+    "categorySlug": "hot-flash-cooling",
+    "productIds": [
+      "bedjet-3-climate-comfort-system",
+      "sleepme-chilipad-2"
+    ],
+    "product1Id": "bedjet-3-climate-comfort-system",
+    "product2Id": "sleepme-chilipad-2",
+    "winner": "sleepme-chilipad-2",
+    "winnerId": "sleepme-chilipad-2",
+    "winnerReason": "Our pick for someone who mainly wants to set a cooler bed is Sleepme Chilipad 2.0, because its stated range starts at 55°F and BedJet's starts at 66°F and depends on the room. This compares the makers' published figures, not results from using either. BedJet 3 suits a sleeper who does not want a water-filled layer on the mattress.",
+    "summary": "BedJet moves air into the bedding; Chilipad moves water through a topper. BedJet states 66°F to 109°F, with the low end depending on the room. Sleepme states 55°F to 115°F.",
+    "verdict": "Choose Chilipad 2.0 for the lower stated temperature, or BedJet 3 to keep water off the bed.",
+    "publishDate": "2027-01-02",
+    "authorId": "diane-kessler"
+  },
   // ── New Comparison: 2026-12-14 ──────────────────────────────────────────
   {
     id: "nobi-nutrition-magnesium-glycinate-vs-estroven-sleep-cool",
