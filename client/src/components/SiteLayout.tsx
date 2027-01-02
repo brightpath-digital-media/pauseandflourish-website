@@ -68,7 +68,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       {/* Affiliate Disclosure Banner */}
       <div style={{ backgroundColor: "var(--pf-ink)", color: "var(--pf-paper)" }} className="text-center py-2 px-4">
         <p className="font-body text-xs" style={{ letterSpacing: "0.03em" }}>
-          As an Amazon Associate, PauseAndFlourish earns from qualifying purchases. 
+          This site contains affiliate links, and we may earn a commission on purchases made through them. As an Amazon Associate, PauseAndFlourish earns from qualifying purchases. 
           <span className="opacity-70 ml-1">Product prices and availability are accurate as of the date reviewed.</span>
         </p>
       </div>
@@ -248,7 +248,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 Research-based menopause and perimenopause product reviews for women navigating the transition. We research the evidence so you can make confident decisions.
               </p>
               <p className="font-body text-xs mt-4" style={{ color: "var(--pf-on-ink-soft)" }}>
-                PauseAndFlourish is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.
+                PauseAndFlourish uses affiliate links and may earn a commission when you buy through them. PauseAndFlourish is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.
               </p>
             </div>
 
