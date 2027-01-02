@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
+import { findGeneratedContentClaims } from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PRODUCTS_FILE = resolve(__dirname, "../client/src/lib/products.ts");
@@ -544,9 +545,23 @@ async function addWeeklyContent() {
     try {
       const { generateWeeklyContent } = await import("./generate-weekly-content.mjs");
       const aiContent = await generateWeeklyContent(WEEK_NUMBER);
-      if (aiContent && aiContent.products && aiContent.products.length > 0) {
-        productsToAdd = aiContent.products;
-        comparisonsToAdd = aiContent.comparisons || [];
+      const aiProducts = aiContent?.products || [];
+      const aiComparisons = aiContent?.comparisons || [];
+      const aiClaimFindings = [
+        ...aiProducts.flatMap((product) =>
+          findGeneratedContentClaims(`product "${product.name || product.id}"`, product)),
+        ...aiComparisons.flatMap((comparison) =>
+          findGeneratedContentClaims(`comparison "${comparison.title || comparison.id}"`, comparison)),
+      ];
+      if (aiClaimFindings.length > 0) {
+        const details = aiClaimFindings
+          .map((finding) => `"${finding.phrase}" (${finding.label})`)
+          .join("; ");
+        throw new Error(`AI-generated content failed the content claims check: ${details}`);
+      }
+      if (aiProducts.length > 0) {
+        productsToAdd = aiProducts;
+        comparisonsToAdd = aiComparisons;
         console.log(`   🤖 AI generated ${productsToAdd.length} products and ${comparisonsToAdd.length} comparisons`);
       } else {
         console.log("   ⚠️  AI generator returned empty content, falling back to queue rotation");

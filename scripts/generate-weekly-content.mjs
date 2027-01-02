@@ -7,7 +7,9 @@
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { findClaims } from "./content-claims.mjs";
+import { assertGeneratedContentClean } from "./content-claims.mjs";
+
+export { assertGeneratedContentClean };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -83,30 +85,6 @@ const COMPARISON_CANDIDATES = [
   { product1Id: "coq10-ubiquinol", product2Id: "vitamin-b12-energy", category: "Cognitive & Energy Support", categorySlug: "cognitive-energy-support" },
 ];
 
-
-// ============================================================
-// GENERATED CONTENT CLAIMS CHECK (fail closed)
-// ============================================================
-// Runs the same prohibited-claims scanner as the build-time gate on
-// AI-generated copy. Throws so the caller skips the item instead of writing it.
-export function assertGeneratedContentClean(label, content) {
-  const texts = [];
-  for (const value of Object.values(content)) {
-    if (typeof value === "string") texts.push(value);
-    else if (Array.isArray(value)) {
-      for (const item of value) {
-        if (typeof item === "string") texts.push(item);
-      }
-    }
-  }
-  const findings = findClaims(`generated:${label}`, texts.join("\n"));
-  if (findings.length > 0) {
-    const details = findings.map((f) => `"${f.phrase}" (${f.label})`).join("; ");
-    throw new Error(
-      `AI-generated content for ${label} failed the content claims check and was skipped: ${details}`,
-    );
-  }
-}
 
 // ============================================================
 // AI CONTENT GENERATION
@@ -227,12 +205,14 @@ export async function generateWeeklyContent(weekNumber) {
 
   const products = [];
   const comparisons = [];
+  let rejectedProduct = false;
 
   if (unusedProducts.length > 0) {
     const candidate = unusedProducts[weekNumber % unusedProducts.length];
     console.log(`   Generating review for: ${candidate.name}`);
     try {
       const aiContent = await generateProductReview(candidate);
+      assertGeneratedContentClean(`product "${candidate.name}"`, aiContent);
       const id = slugify(candidate.name);
       const slug = id + "-review";
       products.push({
@@ -264,11 +244,12 @@ export async function generateWeeklyContent(weekNumber) {
       log.generatedProducts.push(id);
       console.log(`   ✅ Generated: ${candidate.name}`);
     } catch (err) {
+      if (err?.message?.startsWith("AI-generated content for")) rejectedProduct = true;
       console.error(`   ❌ Failed to generate ${candidate.name}: ${err.message}`);
     }
   }
 
-  if (unusedComparisons.length > 0) {
+  if (unusedComparisons.length > 0 && !rejectedProduct) {
     const candidate = unusedComparisons[weekNumber % unusedComparisons.length];
     // Only generate if both products exist
     if (existingIds.includes(candidate.product1Id) && existingIds.includes(candidate.product2Id)) {
@@ -277,6 +258,7 @@ export async function generateWeeklyContent(weekNumber) {
       console.log(`   Generating comparison: ${p1Name} vs ${p2Name}`);
       try {
         const aiContent = await generateComparisonContent(candidate, p1Name, p2Name);
+        assertGeneratedContentClean(`comparison "${p1Name} vs ${p2Name}"`, aiContent);
         const id = candidate.product1Id + "-vs-" + candidate.product2Id;
         comparisons.push({
           id,

@@ -10,10 +10,12 @@ import { spawnSync } from "child_process";
 import { readFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { findGeneratedContentClaims } from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, "weekly-update.mjs");
 const source = readFileSync(SCRIPT, "utf8");
+const GENERATOR_SOURCE = readFileSync(join(__dirname, "generate-weekly-content.mjs"), "utf8");
 
 let failures = 0;
 function assert(condition, message) {
@@ -65,6 +67,41 @@ for (let week = 1; week <= 26; week += 1) {
   }
   if (week === 26) assert(true, "all 26 weeks dry-run cleanly");
 }
+
+console.log("AI-generated content claim check:");
+assert(
+  findGeneratedContentClaims("comparison", { winnerId: "clinically proven option" }).length > 0,
+  "scans winnerId",
+);
+assert(
+  findGeneratedContentClaims("product", { pros: ["hands-on tested formula"], cons: [] }).length > 0,
+  "scans nested values",
+);
+assert(
+  findGeneratedContentClaims("product", { fullReview: "This formula is clinically\nproven for relief." }).length > 0,
+  "catches phrases split across lines",
+);
+assert(
+  findGeneratedContentClaims("product", { fullReview: "Research-based review.", pros: ["Studied ingredient"] }).length === 0,
+  "allows clean generated content",
+);
+const generatorClaimCheck = GENERATOR_SOURCE.indexOf("assertGeneratedContentClean(`product");
+assert(
+  generatorClaimCheck !== -1 &&
+    generatorClaimCheck < GENERATOR_SOURCE.indexOf("log.generatedProducts.push") &&
+    generatorClaimCheck < GENERATOR_SOURCE.indexOf("assertGeneratedContentClean(`comparison") &&
+    GENERATOR_SOURCE.indexOf("assertGeneratedContentClean(`comparison") <
+      GENERATOR_SOURCE.indexOf("log.generatedComparisons.push"),
+  "generator rejects claims before logging products or comparisons",
+);
+assert(
+  GENERATOR_SOURCE.includes("!rejectedProduct"),
+  "rejected AI product suppresses comparison generation logging",
+);
+assert(
+  source.includes("findGeneratedContentClaims"),
+  "weekly-update scans AI output for claims",
+);
 
 if (failures > 0) {
   console.error(`\n${failures} weekly-update test assertion(s) failed.`);

@@ -7,25 +7,35 @@
  * research-based. This validator scans the source copy, static HTML/meta,
  * email templates and build scripts for phrases such as "Expert Tested",
  * "we tested", "hands-on tested", "Tested & recommended", "Expert reviews" or
- * "Expert picks", "clinically proven", "#1 rated", "top-rated",
- * "verified purchase" / "verified purchasers", audience-size claims such as
- * "Join thousands of women" or "Trusted by millions of readers", "#1 ...
- * recommend" ranking claims, and hard-coded Amazon price, star-rating or
- * review-count values/claims (e.g. `rating: 4.3`, `reviewCount: 14200`,
+ * "Expert picks", "clinically proven", "clinically tested", "#1 rated",
+ * "top-rated", "verified purchase" / "verified purchasers", audience-size
+ * claims such as "Join thousands of women" or "Trusted by millions of readers",
+ * "#1 ... recommend" ranking claims, and hard-coded Amazon price, star-rating
+ * or review-count values/claims (e.g. `rating: 4.3`, `reviewCount: 14200`,
  * `"price": 29.99`, `priceDisplay: "$24.97"`, `|| "$29.99"`, `?? "$29.99"`,
  * "4.3 stars", "14,200+ Amazon reviews", "At $24.97"). Empty/zero catalog
  * placeholders (`price: ""`, `rating: 0`, `reviewCount: 0`) and UI
  * price-filter labels are allowed.
  *
+ * It also scans the BUILT output under dist/public (or the root itself when it
+ * is a built directory) for the clinical efficacy phrases "clinically proven"
+ * and "clinically tested", ignoring journal citation titles on research pages
+ * and known research citation titles. Research article takeaways are scanned
+ * like any other site copy.
+ *
+ * Pass --require-built (used after scripts/prerender.mjs in the Netlify build)
+ * to fail when dist/public is missing or contains no built files.
+ *
  * Product catalog data (client/src/lib/products.ts, scripts/site-data.json) and
  * research citation records
  * (client/src/lib/researchArticles.ts, which contain journal names such as
- * "Expert review of clinical pharmacology") are out of scope and skipped, as
- * are generated build artifacts whose slugs come from catalog/research data.
- * Seeded price history records (client/src/lib/priceHistory.ts) skip only the
- * price rules; the copy-claim rules still apply to that file.
+ * "Expert review of clinical pharmacology") are out of scope of the source
+ * scan and skipped, as are generated build artifacts whose slugs come from
+ * catalog/research data. Seeded price history records
+ * (client/src/lib/priceHistory.ts) skip only the price rules; the copy-claim
+ * rules still apply to that file.
  *
- * Usage: node scripts/validate-content-claims.mjs [root]
+ * Usage: node scripts/validate-content-claims.mjs [--require-built] [root]
  *
  * Wired into the build through package.json "build" (which runs inside the
  * netlify.toml build command), alongside validate-rendered-amazon-anchors.mjs.
@@ -33,10 +43,18 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { dirname, extname, join, relative, resolve, sep } from "path";
 import { fileURLToPath } from "url";
-import { findClaims } from "./content-claims.mjs";
+import {
+  findBuiltClaims,
+  findClaims,
+  PRICE_DATA_FILES,
+  CATALOG_SCRIPTS,
+  CATALOG_DATA_SCRIPTS,
+} from "./content-claims.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(process.argv[2] || join(__dirname, ".."));
+const ARGS = process.argv.slice(2);
+const REQUIRE_BUILT = ARGS.includes("--require-built");
+const ROOT = resolve(ARGS.find((arg) => !arg.startsWith("--")) || join(__dirname, ".."));
 
 const TARGETS = [
   { path: "client/src", extensions: [".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".json"] },
@@ -45,6 +63,8 @@ const TARGETS = [
   { path: "email-templates", extensions: [".md", ".html", ".txt", ".json"] },
   { path: "scripts", extensions: [".mjs", ".js", ".ts", ".tsx", ".md", ".json", ".py"] },
 ];
+
+const BUILT_EXTENSIONS = [".html", ".htm", ".txt", ".xml", ".json"];
 
 // Paths are relative to ROOT. Keep this list small and explain every entry.
 const EXCLUDED = new Set([
@@ -60,6 +80,11 @@ const EXCLUDED = new Set([
   "scripts/test-generate-weekly-content.mjs", // fixture strings for the generator claims test
 ]);
 
+// Keep imports referenced for documentation of shared exemptions.
+void PRICE_DATA_FILES;
+void CATALOG_SCRIPTS;
+void CATALOG_DATA_SCRIPTS;
+
 const toPosix = (value) => value.split(sep).join("/");
 
 function collectFiles(absPath, extensions, out) {
@@ -71,9 +96,62 @@ function collectFiles(absPath, extensions, out) {
   }
   if (!stats.isDirectory()) return;
   for (const entry of readdirSync(absPath, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === "dist" || entry.name === ".git") continue;
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    if (entry.name === "dist" && !absPath.endsWith(`${sep}dist${sep}public`)) continue;
     collectFiles(join(absPath, entry.name), extensions, out);
   }
+}
+
+function decodeStringLiteral(literal) {
+  const quote = literal[0];
+  if (quote === '"') {
+    try {
+      return JSON.parse(literal);
+    } catch {
+      return literal.slice(1, -1);
+    }
+  }
+  const body = literal.slice(1, -1);
+  return body
+    .replace(/\\(['"`\\])/g, "$1")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r")
+    .replace(/\\t/g, "\t")
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+function loadKnownResearchCitations(root) {
+  const values = [];
+  const add = (value) => {
+    if (typeof value === "string" && value.trim()) values.push(value.trim());
+  };
+  const tsPath = join(root, "client", "src", "lib", "researchArticles.ts");
+  if (existsSync(tsPath)) {
+    const source = readFileSync(tsPath, "utf8");
+    for (const key of ["headline", "citation"]) {
+      const re = new RegExp(
+        `["']?${key}["']?\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|\`(?:[^\`\\\\]|\\\\.)*\`)`,
+        "g",
+      );
+      let match;
+      while ((match = re.exec(source)) !== null) {
+        add(decodeStringLiteral(match[1]));
+      }
+    }
+  }
+  const dataPath = join(root, "scripts", "site-data.json");
+  if (existsSync(dataPath)) {
+    try {
+      const data = JSON.parse(readFileSync(dataPath, "utf8"));
+      for (const article of Array.isArray(data.researchArticles) ? data.researchArticles : []) {
+        add(article?.headline);
+        add(article?.citation);
+      }
+    } catch {
+      // Ignore unparseable data; source files are still scanned.
+    }
+  }
+  return [...new Set(values)];
 }
 
 if (!existsSync(ROOT) || !statSync(ROOT).isDirectory()) {
@@ -95,6 +173,41 @@ for (const file of uniqueFiles) {
   findings.push(...findClaims(relativePath, source));
 }
 
+// Scan the built output when it exists. A root passed directly as a built
+// directory (containing index.html) is scanned too. With --require-built the
+// built directory must exist and contain files so the build fails closed.
+const builtDirs = [];
+const distPublic = join(ROOT, "dist", "public");
+const hasDistPublic = existsSync(distPublic) && statSync(distPublic).isDirectory();
+if (hasDistPublic) {
+  builtDirs.push(distPublic);
+} else if (!REQUIRE_BUILT && existsSync(join(ROOT, "index.html")) && statSync(join(ROOT, "index.html")).isFile()) {
+  builtDirs.push(ROOT);
+}
+
+if (REQUIRE_BUILT && !hasDistPublic) {
+  console.error(`Content claims check failed: built output directory not found: ${distPublic}`);
+  process.exit(1);
+}
+
+const builtFiles = [];
+for (const builtDir of builtDirs) {
+  collectFiles(builtDir, BUILT_EXTENSIONS, builtFiles);
+}
+const uniqueBuiltFiles = [...new Set(builtFiles)].sort();
+if (REQUIRE_BUILT && uniqueBuiltFiles.length === 0) {
+  console.error(`Content claims check failed: no built files found in ${distPublic}`);
+  process.exit(1);
+}
+if (uniqueBuiltFiles.length > 0) {
+  const knownCitations = loadKnownResearchCitations(ROOT);
+  for (const file of uniqueBuiltFiles) {
+    const relativePath = toPosix(relative(ROOT, file));
+    const source = readFileSync(file, "utf8");
+    findings.push(...findBuiltClaims(relativePath, source, knownCitations));
+  }
+}
+
 if (findings.length > 0) {
   const offendingFiles = new Set(findings.map((finding) => finding.file));
   console.error(
@@ -106,11 +219,13 @@ if (findings.length > 0) {
     );
   }
   console.error(
-    "Reviews are research-based. Do not use testing, expert, clinically-proven, ranking, audience-size, verified-purchase, or hard-coded price/rating/review-count claims.",
+    "Reviews are research-based. Do not use testing, expert, clinically-proven, clinically-tested, ranking, audience-size, verified-purchase, or hard-coded price/rating/review-count claims.",
   );
   process.exit(1);
 }
 
+const builtSummary =
+  uniqueBuiltFiles.length > 0 ? `, ${uniqueBuiltFiles.length} built files checked` : "";
 console.log(
-  `Content claims check passed: ${uniqueFiles.length} files checked, 0 prohibited claims.`,
+  `Content claims check passed: ${uniqueFiles.length} files checked${builtSummary}, 0 prohibited claims.`,
 );

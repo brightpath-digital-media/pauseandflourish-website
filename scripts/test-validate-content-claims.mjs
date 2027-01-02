@@ -21,8 +21,9 @@ function assert(condition, message) {
   }
 }
 
-function runValidator(dir) {
-  const args = dir ? [VALIDATOR, dir] : [VALIDATOR];
+function runValidator(dir, extraArgs = []) {
+  const args = [VALIDATOR, ...extraArgs];
+  if (dir) args.push(dir);
   return spawnSync(process.execPath, args, { encoding: "utf8" });
 }
 
@@ -174,6 +175,80 @@ try {
   assert(priceHistoryCopy.stderr.includes("expert-tested"), "catches expert-tested claim in priceHistory.ts");
   assert(!priceHistoryCopy.stderr.includes("hard-coded price field"), "still skips price rules for priceHistory.ts");
   if (priceHistoryCopy.status !== 1) console.error(priceHistoryCopy.stderr);
+
+  // Built output (dist/public) is scanned for clinical efficacy claims.
+  console.log("Built output:");
+  const builtPassDir = fixture("built-pass", {
+    "dist/public/index.html":
+      `<!doctype html><html><body><h1>Research-based menopause reviews</h1></body></html>`,
+  });
+  const builtPass = runValidator(builtPassDir);
+  assert(builtPass.status === 0, `clean built output exits 0 (got ${builtPass.status})`);
+  assert(/1 built files checked/.test(builtPass.stdout), "reports built files checked");
+  if (builtPass.status !== 0) console.error(builtPass.stderr);
+
+  const builtOldDir = fixture("built-old", {
+    "dist/public/index.html":
+      `<!doctype html><html><body><p>This is clinically\nproven relief.</p></body></html>`,
+  });
+  const builtOld = runValidator(builtOldDir);
+  assert(builtOld.status === 1, `old built wording exits 1 (got ${builtOld.status})`);
+  assert(builtOld.stderr.includes("dist/public/index.html"), "flags the built file");
+  assert(/clinically\s+proven/.test(builtOld.stderr), "catches phrasing split across lines");
+  if (builtOld.status !== 1) console.error(builtOld.stderr);
+
+  const builtCitationDir = fixture("built-citation", {
+    "dist/public/research/study.html":
+      `<!doctype html><html><head><title>Clinically proven hot flash relief | Journal</title></head><body><nav>Clinically proven</nav><h1>Clinically proven hot flash relief</h1><p>Citation</p><p>Smith J. Clinically proven hot flash relief. J Menopause. 2025. doi:10.1000/abc</p><p>Summary of the study.</p></body></html>`,
+  });
+  const builtCitation = runValidator(builtCitationDir);
+  assert(builtCitation.status === 0, `citation title in built output is ignored (got ${builtCitation.status})`);
+  assert(/1 built files checked/.test(builtCitation.stdout), "still checks the citation page file");
+  if (builtCitation.status !== 0) console.error(builtCitation.stderr);
+
+  // Research takeaways are site copy and must be scanned; only journal
+  // citation titles (headline / citation) are exempt.
+  const builtTakeawayDir = fixture("built-takeaway", {
+    "client/src/lib/researchArticles.ts":
+      `export const researchArticles = [{ headline: "Clinically proven hot flash relief", citation: "Smith J. Clinically proven hot flash relief. J Menopause. 2025.", takeaway: "This is clinically proven relief for hot flashes." }];`,
+    "dist/public/research/study.html":
+      `<!doctype html><html><head><title>Clinically proven hot flash relief</title></head><body><h1>Clinically proven hot flash relief</h1><p>This is clinically proven relief for hot flashes.</p><p>Citation</p><p>Smith J. Clinically proven hot flash relief. J Menopause. 2025.</p></body></html>`,
+  });
+  const builtTakeaway = runValidator(builtTakeawayDir);
+  console.log("Research takeaways are scanned:");
+  assert(builtTakeaway.status === 1, `takeaway clinical claim exits 1 (got ${builtTakeaway.status})`);
+  assert(builtTakeaway.stderr.includes("dist/public/research/study.html"), "flags the built research page");
+  assert(builtTakeaway.stderr.includes("clinically proven"), "catches clinically-proven in takeaway text");
+  if (builtTakeaway.status !== 1) console.error(builtTakeaway.stderr);
+
+  const builtCitationExemptDir = fixture("built-citation-exempt", {
+    "client/src/lib/researchArticles.ts":
+      `export const researchArticles = [{ headline: "Clinically proven hot flash relief", citation: "Smith J. Clinically proven hot flash relief. J Menopause. 2025.", takeaway: "This study looked at hot flashes." }];`,
+    "dist/public/research/study.html":
+      `<!doctype html><html><head><title>Clinically proven hot flash relief</title></head><body><h1>Clinically proven hot flash relief</h1><p>This study looked at hot flashes.</p><p>Citation</p><p>Smith J. Clinically proven hot flash relief. J Menopause. 2025.</p></body></html>`,
+  });
+  const builtCitationExempt = runValidator(builtCitationExemptDir);
+  console.log("Journal citation titles remain exempt:");
+  assert(builtCitationExempt.status === 0, `citation title exits 0 (got ${builtCitationExempt.status})`);
+  if (builtCitationExempt.status !== 0) console.error(builtCitationExempt.stderr);
+
+  // --require-built fails closed when the built directory is missing or empty.
+  console.log("Required built output:");
+  const noBuiltDir = fixture("no-built", {
+    "client/src/pages/Trust.tsx": `export default () => <p>Research-based reviews</p>;`,
+  });
+  const noBuilt = runValidator(noBuiltDir, ["--require-built"]);
+  assert(noBuilt.status === 1, `missing dist/public exits 1 (got ${noBuilt.status})`);
+  assert(/built output directory not found/.test(noBuilt.stderr), "names the missing built directory");
+  if (noBuilt.status !== 1) console.error(noBuilt.stderr);
+
+  const emptyBuiltDir = fixture("empty-built", {
+    "dist/public/.keep": "",
+  });
+  const emptyBuilt = runValidator(emptyBuiltDir, ["--require-built"]);
+  assert(emptyBuilt.status === 1, `empty dist/public exits 1 (got ${emptyBuilt.status})`);
+  assert(/no built files found/.test(emptyBuilt.stderr), "reports no built files");
+  if (emptyBuilt.status !== 1) console.error(emptyBuilt.stderr);
 
   // Missing scanned folder.
   console.log("Missing folder:");
