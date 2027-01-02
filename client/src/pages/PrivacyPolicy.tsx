@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import SiteLayout from "@/components/SiteLayout";
 import { updateDocumentMeta, buildBreadcrumbSchema, injectStructuredData } from "@/lib/seo";
 
-const EFFECTIVE_DATE = "August 26, 2026";
+const EFFECTIVE_DATE = "January 2, 2027";
 
 export default function PrivacyPolicy() {
   useEffect(() => {
@@ -36,6 +36,7 @@ export default function PrivacyPolicy() {
           <h2>1. Information We Collect</h2>
           <p>We collect information you provide directly to us. This may include your email address; your first name if you provide it; and, when you use the menopause-stage quiz or request a stage-specific guide, the menopause stage or quiz result you submit or select. We use this information to send the updates, guides, or other communications you request and to tailor the stage-related materials you choose to receive.</p>
           <p>We also collect or receive limited technical and usage information. Depending on your browser settings and the services enabled on the Site, this may include device, browser, approximate location inferred from IP address, referral or UTM information, page-view and interaction information, and events such as affiliate-link clicks, quiz-email capture, and guide-download activity. The Site uses Google Analytics 4 when analytics is enabled in the deployed configuration.</p>
+          <p>Google Analytics also records some actions automatically: scrolling, clicks on links to other sites, file downloads, interactions with forms, video activity, and searches on the site.</p>
           <p>The Site uses browser local storage for functional purposes. Current application code uses local storage to retain a quiz-stage result, whether an email was captured for a guide, and a limited recently viewed-review list. Local storage is stored in your browser and can generally be cleared through browser settings. The Site may also receive technical request and security logs from its hosting provider, Netlify.</p>
 
           <h2>2. How We Use Information</h2>
@@ -49,7 +50,7 @@ export default function PrivacyPolicy() {
               <thead><tr><th>Recipient</th><th>Information / function</th></tr></thead>
               <tbody>
                 <tr><td><strong>Klaviyo</strong></td><td>Email address, optional first name, and MenopauseStage custom field used to store the subscription and send requested email communications.</td></tr>
-                <tr><td><strong>Google Analytics 4</strong></td><td>Technical and interaction data used for measurement, including page views and configured events.</td></tr>
+                <tr><td><strong>Google Analytics 4</strong></td><td>Technical and interaction data used for measurement, including page views and configured and automatically recorded events.</td></tr>
                 <tr><td><strong>Netlify</strong></td><td>Website hosting, delivery, serverless subscription-function operations, and associated technical and security processing.</td></tr>
                 <tr><td><strong>Amazon and other destination sites</strong></td><td>When you click an affiliate or external link, the destination receives information under its own privacy policy.</td></tr>
               </tbody>
@@ -58,7 +59,7 @@ export default function PrivacyPolicy() {
           <p>We may also disclose information when required by law, to protect rights, safety, and security, or in connection with a corporate transaction. We do not sell personal information for money. We do not knowingly share personal information for cross-context behavioral advertising beyond the processing described above; if that practice changes, we will provide the required notices and opt-out choices before it occurs.</p>
 
           <h2>4. Cookies, Local Storage, Analytics, and Choices</h2>
-          <p>Google Analytics and similar technologies may use cookies or comparable identifiers to measure Site use. Local storage is used for the functional settings described above. You can manage cookies and local storage in your browser. Where required by applicable law, we will provide a consent or preference mechanism before setting non-essential analytics technologies.</p>
+          <p>Google Analytics and similar technologies may use cookies or comparable identifiers to measure Site use. Local storage is used for the functional settings described above. You can manage cookies and local storage in your browser.</p>
           <p>You may opt out of marketing emails at any time by using the unsubscribe link in the message or by contacting <a href="mailto:hello@pauseandflourish.com">hello@pauseandflourish.com</a>. Disabling functional storage may affect quiz continuity, guide-delivery flow, or recently viewed content. For Google Analytics, you may use Google’s available opt-out tools and browser controls.</p>
 
           <h2>5. Retention</h2>

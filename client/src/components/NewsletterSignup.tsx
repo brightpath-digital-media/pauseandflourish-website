@@ -141,14 +141,14 @@ export default function NewsletterSignup({
           >
             Evidence-Based Menopause Guidance
             <br />
-            <span style={{ color: "#A8D8D0" }}>Delivered Every Monday</span>
+            <span style={{ color: "#A8D8D0" }}>In Your Inbox</span>
           </h2>
           <p
             className="text-lg mb-8 max-w-xl mx-auto"
             style={{ color: "rgba(250,247,244,0.85)" }}
           >
             Receive our latest product reviews, clinical research summaries,
-            and stage-specific wellness tips every week.
+            and stage-specific wellness tips.
           </p>
           <div className="max-w-md mx-auto">{form}</div>
         </div>
@@ -169,7 +169,7 @@ export default function NewsletterSignup({
           className="text-sm mb-4 leading-relaxed"
           style={{ color: "rgba(250,247,244,0.7)" }}
         >
-          New reviews and research every Monday. No spam, ever.
+          New reviews and research by email. No spam, ever.
         </p>
         {form}
       </div>
@@ -188,7 +188,7 @@ export default function NewsletterSignup({
         Stay Informed
       </p>
       <p className="text-sm mb-4 leading-relaxed" style={{ color: "var(--pf-soft-ink)" }}>
-        Get new menopause product reviews and clinical insights in your inbox every Monday.
+        Get new menopause product reviews and research summaries in your inbox.
       </p>
       {form}
     </div>
