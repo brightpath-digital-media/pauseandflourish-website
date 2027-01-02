@@ -37,7 +37,6 @@ export default function PrivacyPolicy() {
           <p>We collect information you provide directly to us. This may include your email address; your first name if you provide it; and, when you use the menopause-stage quiz or request a stage-specific guide, the menopause stage or quiz result you submit or select. We use this information to send the updates, guides, or other communications you request and to tailor the stage-related materials you choose to receive.</p>
           <p>We also collect or receive limited technical and usage information. Depending on your browser settings and the services enabled on the Site, this may include device, browser, approximate location inferred from IP address, referral or UTM information, page-view and interaction information, and events such as affiliate-link clicks, quiz-email capture, and guide-download activity. The Site uses Google Analytics 4 when analytics is enabled in the deployed configuration.</p>
           <p>Google Analytics also records some actions automatically: scrolling, clicks on links to other sites, file downloads, interactions with forms, video activity, and searches on the site.</p>
-          <p>Google Analytics is also set to automatically collect contact details it finds on a page, including what you type into a form, such as an email address, phone number or street address. This means information you type into forms on this site may also reach Google, usually in hashed (scrambled) form.</p>
           <p>The Site uses browser local storage for functional purposes. Current application code uses local storage to retain a quiz-stage result, whether an email was captured for a guide, and a limited recently viewed-review list. Local storage is stored in your browser and can generally be cleared through browser settings. The Site may also receive technical request and security logs from its hosting provider, Netlify.</p>
 
           <h2>2. How We Use Information</h2>
@@ -51,7 +50,7 @@ export default function PrivacyPolicy() {
               <thead><tr><th>Recipient</th><th>Information / function</th></tr></thead>
               <tbody>
                 <tr><td><strong>Klaviyo</strong></td><td>Email address, optional first name, and MenopauseStage custom field used to store the subscription and send requested email communications.</td></tr>
-                <tr><td><strong>Google Analytics 4</strong></td><td>Technical and interaction data used for measurement, including page views, configured and automatically recorded events, and contact details typed into forms or shown on a page, usually hashed.</td></tr>
+                <tr><td><strong>Google Analytics 4</strong></td><td>Technical and interaction data used for measurement, including page views and configured and automatically recorded events.</td></tr>
                 <tr><td><strong>Netlify</strong></td><td>Website hosting, delivery, serverless subscription-function operations, and associated technical and security processing.</td></tr>
                 <tr><td><strong>Amazon and other destination sites</strong></td><td>When you click an affiliate or external link, the destination receives information under its own privacy policy.</td></tr>
               </tbody>
