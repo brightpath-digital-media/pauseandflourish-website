@@ -125,7 +125,7 @@ export default function NewsAndArticles() {
     updateDocumentMeta({
       title: "Menopause Research & Articles | PauseAndFlourish",
       description:
-        "Latest peer-reviewed research on menopause and perimenopause — translated into plain language. Updated weekly with evidence-based guidance for every stage.",
+        "Latest peer-reviewed research on menopause and perimenopause — translated into plain language. With evidence-based guidance for every stage.",
       canonical: "https://pauseandflourish.com/news-and-articles",
     });
     const breadcrumbSchema = buildBreadcrumbSchema([
@@ -167,7 +167,7 @@ export default function NewsAndArticles() {
             News &amp; Articles
           </h1>
           <p className="font-body text-base leading-relaxed max-w-2xl mx-auto" style={{ color: "var(--pf-soft-ink)" }}>
-            We curate the latest peer-reviewed research on menopause and perimenopause — translated into plain language so you can make informed decisions. Updated weekly.
+            We curate the latest peer-reviewed research on menopause and perimenopause — translated into plain language so you can make informed decisions.
           </p>
           <p className="font-body text-xs mt-4" style={{ color: "var(--pf-soft)" }}>
             Content is for informational purposes only and is not a substitute for professional medical advice.

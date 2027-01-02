@@ -46,7 +46,7 @@ export default function Methodology() {
           name: "How often are reviews updated?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "We publish new reviews every Monday and review existing content weekly for accuracy. Reviews are updated whenever new clinical evidence emerges, product formulations change, or pricing shifts materially. Each review displays its original publish date and any material update date.",
+            text: "There is no fixed publishing or review schedule. We add and revise reviews as our research and the product catalog change. Each review displays its publish date.",
           },
         },
         {
@@ -237,12 +237,10 @@ export default function Methodology() {
           </h2>
 
           <p className="font-body leading-relaxed" style={{ color: "var(--pf-ink)" }}>
-            We publish new reviews every Monday. Existing reviews are checked weekly and
-            updated whenever: (1) new clinical evidence emerges for a key ingredient, (2) a
-            product formulation changes materially, (3) product information or availability
-            changes, or (4) we identify a material error in our research. Each review
-            displays its original publish date; material updates are noted with an updated
-            date.
+            There is no fixed publishing or review schedule. We revise reviews when we learn of
+            new evidence about a key ingredient, a material formulation change, a change in
+            product information or availability, or a material error in our research. Each
+            review displays its publish date.
           </p>
 
           {/* ── FAQ ─────────────────────────────────────────────────────────── */}
@@ -261,7 +259,7 @@ export default function Methodology() {
               },
               {
                 q: "How often are reviews updated?",
-                a: "We publish new reviews every Monday and review existing content weekly. Reviews are updated whenever new clinical evidence emerges, formulations change, or pricing shifts materially.",
+                a: "There is no fixed publishing or review schedule. We add and revise reviews as our research and the product catalog change.",
               },
               {
                 q: "What sources do you use for clinical evidence?",
