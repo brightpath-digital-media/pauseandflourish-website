@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
           <p>We may also disclose information when required by law, to protect rights, safety, and security, or in connection with a corporate transaction. We do not sell personal information for money. We do not knowingly share personal information for cross-context behavioral advertising beyond the processing described above; if that practice changes, we will provide the required notices and opt-out choices before it occurs.</p>
 
           <h2>4. Cookies, Local Storage, Analytics, and Choices</h2>
-          <p>Google Analytics and similar technologies may use cookies or comparable identifiers to measure Site use. Local storage is used for the functional settings described above. You can manage cookies and local storage in your browser. Where required by applicable law, we will provide a consent or preference mechanism before setting non-essential analytics technologies.</p>
+          <p>Google Analytics and similar technologies may use cookies or comparable identifiers to measure Site use. Local storage is used for the functional settings described above. You can manage cookies and local storage in your browser.</p>
           <p>You may opt out of marketing emails at any time by using the unsubscribe link in the message or by contacting <a href="mailto:hello@pauseandflourish.com">hello@pauseandflourish.com</a>. Disabling functional storage may affect quiz continuity, guide-delivery flow, or recently viewed content. For Google Analytics, you may use Google’s available opt-out tools and browser controls.</p>
 
           <h2>5. Retention</h2>
